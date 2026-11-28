@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 
+import { previewRename } from './commands/rename.js';
+import { explainToken, projectInput } from './commands/explain.js';
 import { Command } from 'commander';
 import { initCommand } from './commands/init.js';
 import { buildCommand } from './commands/build.js';
@@ -26,7 +28,7 @@ program
   .description('Modern Design Token & Theme Engine CLI')
   .version(getVersion())
   .hook('preAction', (_thisCommand, actionCommand) => {
-    if (!process.argv.includes('--help') && !process.argv.includes('-h') && actionCommand) {
+    if (!process.argv.includes('--help') && !process.argv.includes('-h') && actionCommand && actionCommand.name() !== 'rename') {
       showCompactSplash();
     }
   });
@@ -40,6 +42,21 @@ program
   .command('init')
   .description('Initialize TokiForge in your project')
   .action(() => initCommand());
+
+program
+  .command('explain <token>')
+  .description('Show the alias chain, resolved value, and input file')
+  .option('--input <file>', 'Token file (defaults to project configuration)')
+  .action((name, options) => console.log(explainToken(name, projectInput(options.input))));
+
+program
+  .command('rename <old> <new>')
+  .description('Preview a token rename as per-file JSON Patch operations')
+  .requiredOption('--dry-run', 'Print the proposed edits')
+  .option('--input <file>', 'JSON token file (defaults to project configuration)')
+  .action((oldName, newName, options) => {
+    console.log(JSON.stringify(previewRename(projectInput(options.input), oldName, newName), null, 2));
+  });
 
 program
   .command('build')
@@ -171,5 +188,8 @@ program
     prefix: options.prefix,
   }));
 
-program.parse();
+program.parseAsync().catch((error: Error) => {
+  console.error(error.message);
+  process.exitCode = 1;
+});
 

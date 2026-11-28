@@ -10,3 +10,5 @@ export type { TokenParserOptions, CICDValidationOptions, CICDValidationResult } 
 export { TokenParser } from './token-parser';
 export { FigmaDiff } from './figma-diff';
 export { CICDValidator } from './cicd-validator';
+
+export { indexTokenPaths, traceTokenPath } from './token-trace';

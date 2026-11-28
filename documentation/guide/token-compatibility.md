@@ -25,10 +25,41 @@ node ../../packages/cli/dist/cli.js build
 node ../../packages/cli/dist/cli.js watch tokens.json tokens.generated
 ```
 
-Inspect `--hf-button-background` in `dist/tokens.css` and `tokens.generated/tokens.css`. Both match the checkout color. Watch reads the matching project’s CSS prefix, selector, and layer. Standalone watch retains its unprefixed variable names. Stop watch with Ctrl+C.
+A low-contrast edit can fail accessibility validation. Restore the original color to get a passing report. Inspect `--hf-button-background` in `dist/tokens.css` and `tokens.generated/tokens.css`. Both match the checkout color. Watch reads the matching project’s CSS prefix, selector, and layer. Standalone watch retains its unprefixed variable names. Stop watch with Ctrl+C.
 
 ## Review a palette edit
 
 For a sample change, set Harbor’s `palette.brand.$value` to `#eeeeee`. The token-diff workflow follows the reference through `color.action.primary` to `button.background`, names the checkout button in Light and Dark, and flags white text crossing below the 4.5:1 normal-text threshold. Component names, theme labels, and foreground/background paths come from the adjacent `token-usage.json`. Add these bindings for the components your design system uses.
 
 To run the workflow’s report locally, build core and run `node packages/cli/scripts/review-tokens.mjs <base-commit>` from the repository root. It compares committed changes through HEAD. CI runs the same fixture through build and watch and exercises the browser preview and adapters in Chromium.
+
+## Inspect and rename tokens
+
+From a directory with `tokiforge.config.json`, run:
+
+```sh
+tokiforge explain button.background
+tokiforge rename palette.brand palette.primary --dry-run
+```
+
+`explain` prints the whole-token alias chain, final value, and source file. Use `--input <file>` to choose a different JSON or YAML input. In Harbor the checkout background resolves through `color.action.primary` to `palette.brand` and produces `#234c87`.
+
+`rename` reads a JSON token file and its adjacent `token-usage.json` and prints a JSON Patch for each affected file. It previews exact token references and foreground/background bindings. A conflicting destination or a change to another token’s resolved value stops the preview. The command leaves the files on disk untouched.
+
+## Save a storefront snapshot
+
+In **Storefront**, select a brand, edit its action color, enter a snapshot name, and choose **Save snapshot**. Continue editing to compare the saved and current checkout colors and contrast ratios. **Restore snapshot** loads the saved tokens into the selected brand’s editable preview. Saved snapshots persist in that browser, and the Collaboration panel lists their timestamps.
+
+## Build native outputs
+
+Add any of these paths to the existing `output` object in `tokiforge.config.json` and run `tokiforge build`. Harbor and Orchard include all three.
+
+```json
+{
+  "ios": "dist/DesignTokens.swift",
+  "android": "dist/values/tokens.xml",
+  "react-native": "dist/tokens.native.ts"
+}
+```
+
+The outputs use the existing UIKit Swift, Android XML resource, and React Native TypeScript exporters. Explicit or inherited token types help the exporters identify colors outside a group named `color`. Native colors use sRGB. Supply the structured color’s hex fallback for Display P3 values.

@@ -1,26 +1,16 @@
 import { useState } from 'react';
 import { ColorUtils } from '@tokiforge/core/runtime';
-import original from '../../../../examples/storefront/tokens.json';
-import orchard from '../../../../examples/storefront/orchard/tokens.json';
+import { brands, resolveColor, type Brand, type Tokens } from '../storefront-history';
+import StorefrontHistory from '../components/StorefrontHistory';
 import './StorefrontPanel.css';
-
-const brands = { Harbor: original, Orchard: orchard };
-type Brand = keyof typeof brands;
-
-function resolveColor(tokens: typeof original, path: string): string {
-  let value: unknown = tokens;
-  for (const key of path.split('.')) value = (value as Record<string, unknown>)[key];
-  const color = (value as { $value: string }).$value;
-  return color.startsWith('{') ? resolveColor(tokens, color.slice(1, -1)) : color;
-}
 
 export default function StorefrontPanel() {
   const [brand, setBrand] = useState<Brand>('Harbor');
-  const [changes, setChanges] = useState<Partial<Record<Brand, string>>>({});
-  const source = brands[brand];
-  const tokens = structuredClone(source);
-  const override = changes[brand];
-  if (override) tokens.color.action.primary.$value = override;
+  const [changes, setChanges] = useState<Partial<Record<Brand, Tokens>>>({});
+  const tokens = changes[brand] ?? brands[brand];
+  function update(next: Tokens) {
+    setChanges(previous => ({ ...previous, [brand]: next }));
+  }
   const background = resolveColor(tokens, 'button.background');
   const color = resolveColor(tokens, 'button.text');
   const ratio = ColorUtils.getContrastRatio(color, background);
@@ -33,7 +23,11 @@ export default function StorefrontPanel() {
         {Object.keys(brands).map(name => <option key={name}>{name}</option>)}
       </select></label>
       <label>color.action.primary <input type="color" value={background}
-        onChange={e => setChanges({ ...changes, [brand]: e.target.value })} /></label>
+        onChange={e => {
+          const next = structuredClone(tokens);
+          next.color.action.primary.$value = e.target.value;
+          update(next);
+        }} /></label>
       <output>{background}</output>
       <a href={download} download="tokens.json">Download tokens</a>
     </div>
@@ -45,5 +39,6 @@ export default function StorefrontPanel() {
       </article>)}</div>
     <p aria-live="polite">Button text contrast {ratio.toFixed(2)}:1 · {ratio >= 4.5 ? 'Passes' : 'Below'} AA for normal text</p>
     <p><code>button.background</code> uses <code>color.action.primary</code>.</p>
+    <StorefrontHistory key={brand} brand={brand} tokens={tokens} restore={update} />
   </section>;
 }

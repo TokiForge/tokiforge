@@ -1,24 +1,4 @@
-import { ColorUtils, TokenParser } from '@tokiforge/core/node';
-
-function index(tokens, path = [], leaves = new Map()) {
-  for (const [key, node] of Object.entries(tokens)) {
-    if (!node || typeof node !== 'object' || Array.isArray(node)) continue;
-    const parts = [...path, key];
-    if (Object.hasOwn(node, 'value')) leaves.set(parts.join('.'), node);
-    else index(node, parts, leaves);
-  }
-  return leaves;
-}
-
-function chain(tokens, path) {
-  const paths = [];
-  while (path && !paths.includes(path)) {
-    paths.push(path);
-    const value = tokens.get(path)?.value;
-    path = typeof value === 'string' ? /^\{([^{}]+)\}$/.exec(value)?.[1] : undefined;
-  }
-  return paths.join(' ← ');
-}
+import { ColorUtils, TokenParser, indexTokenPaths as index, traceTokenPath } from '@tokiforge/core/node';
 
 function ratio(leaves, usage) {
   const fg = leaves.get(usage.foreground)?.value;
@@ -40,7 +20,7 @@ export function describeImpact(before, after, usage = []) {
         JSON.stringify(oldRaw.get(path)) === JSON.stringify(newRaw.get(path))) continue;
     changed.add(path);
     const source = next ? newRaw : oldRaw;
-    lines.push(chain(source, path) + ': ' + (JSON.stringify(old?.value) ?? '(added)') +
+    lines.push(traceTokenPath(source, path).paths.join(' ← ') + ': ' + (JSON.stringify(old?.value) ?? '(added)') +
       ' → ' + (JSON.stringify(next?.value) ?? '(removed)'));
   }
   for (const pair of usage) {

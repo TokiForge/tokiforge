@@ -1,6 +1,7 @@
+import { nativeTokens } from './native-tokens.js';
 import * as fs from 'node:fs';
 import * as path from 'path';
-import { TokenParser, TokenExporter, ResponsiveTokens } from '@tokiforge/core/node';
+import { TokenParser, TokenExporter, ResponsiveTokens, PlatformExporter } from '@tokiforge/core/node';
 import type { TokenExportOptions, Breakpoint } from '@tokiforge/core/node';
 
 interface Config {
@@ -11,6 +12,9 @@ interface Config {
     ts?: string;
     scss?: string;
     json?: string;
+    ios?: string;
+    android?: string;
+    'react-native'?: string;
     /** Extra CSS with @media / @container / state rules */
     responsiveCss?: string;
   };
@@ -40,6 +44,15 @@ export async function buildCommand(projectPath: string = process.cwd()): Promise
 
   console.log('Parsing tokens...');
   const tokens = TokenParser.parse(inputPath, { validate: true, expandReferences: true });
+
+  const platforms = {
+    ios: { colorFormat: 'uicolor' },
+    android: { format: 'xml' },
+    'react-native': { format: 'typescript' },
+  } as const;
+  const nativePlatforms = (Object.keys(platforms) as Array<keyof typeof platforms>)
+    .filter(platform => config.output[platform]);
+  const native = nativePlatforms.length ? nativeTokens(tokens) : tokens;
 
   const outputDir = path.join(projectPath, 'dist');
   if (!fs.existsSync(outputDir)) {
@@ -74,6 +87,16 @@ export async function buildCommand(projectPath: string = process.cwd()): Promise
     const content = TokenExporter.export(tokens, options);
     fs.writeFileSync(fullPath, content);
     console.log(`Generated ${format!.toUpperCase()}: ${outputPath}`);
+  }
+
+  for (const platform of nativePlatforms) {
+    const filename = config.output[platform];
+    if (!filename) continue;
+    const content = PlatformExporter.export(native, platform, platforms[platform]);
+    const destination = path.resolve(projectPath, filename);
+    fs.mkdirSync(path.dirname(destination), { recursive: true });
+    fs.writeFileSync(destination, content);
+    console.log(`Generated ${platform}: ${filename}`);
   }
 
   const shouldResponsive =

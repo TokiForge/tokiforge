@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { copyFileSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -24,9 +24,34 @@ test('downloaded storefront tokens reproduce both checkout previews in the CLI',
     await download.saveAs(path.join(dir, 'tokens.json'));
     copyFileSync(path.resolve('examples/storefront/tokiforge.config.json'), path.join(dir, 'tokiforge.config.json'));
     const cli = path.resolve('packages/cli/dist/cli.js');
-    for (const command of ['validate', 'build']) execFileSync(process.execPath, [cli, command], { cwd: dir });
+    const validation = spawnSync(process.execPath, [cli, 'validate', '--strict'], { cwd: dir, encoding: 'utf8' });
+    expect(validation.status).toBe(1);
+    expect(validation.stdout).toContain('below 3:1');
+    execFileSync(process.execPath, [cli, 'build'], { cwd: dir });
     expect(readFileSync(path.join(dir, 'dist/tokens.css'), 'utf8')).toContain('--hf-button-background: #eeeeee;');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('compares and restores named snapshots after reloading the playground', async ({ page }) => {
+  await page.goto('http://127.0.0.1:4328');
+  const storefront = page.getByRole('button', { name: 'Storefront', exact: true });
+  await storefront.click();
+  const color = page.getByLabel('color.action.primary', { exact: true });
+  await color.fill('#000000');
+  await page.getByLabel('Snapshot name').fill('Midnight');
+  await page.getByRole('button', { name: 'Save snapshot' }).click();
+  await color.fill('#eeeeee');
+  const history = page.getByRole('region', { name: 'Snapshot history' });
+  await expect(history.getByText('#000000 · contrast 21.00:1')).toBeVisible();
+  await expect(history.getByText('#eeeeee · contrast 1.16:1')).toBeVisible();
+  await page.getByRole('combobox', { name: 'Brand' }).selectOption('Orchard');
+  await expect(history.getByRole('button', { name: 'Restore snapshot' })).toHaveCount(0);
+  await page.reload();
+  await storefront.click();
+  await page.getByRole('button', { name: 'Restore snapshot' }).click();
+  await expect(color).toHaveValue('#000000');
+  await expect(page.locator('.storefront-previews').first().locator('.storefront-checkout').first())
+    .toHaveCSS('background-color', 'rgb(0, 0, 0)');
 });

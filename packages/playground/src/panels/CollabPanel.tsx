@@ -1,3 +1,4 @@
+import { readSnapshots } from '../storefront-history';
 interface Props { toast: (m: string, t?: 'success'|'error'|'info') => void; }
 
 const TEAM = [
@@ -7,15 +8,6 @@ const TEAM = [
   { name:'Priya Sharma', role:'Product Manager', avatar:'PS', color:'#f59e0b', status:'offline' },
 ];
 
-const ACTIVITY = [
-  { user:'Alex Chen',    action:'Updated color.primary to #7c3aed',       time:'2m ago',  icon:'🎨' },
-  { user:'Sarah Kim',    action:'Exported tokens to Tailwind config',       time:'15m ago', icon:'📦' },
-  { user:'Marcus Reid',  action:'Added component token: button.primary.bg', time:'1h ago',  icon:'🪙' },
-  { user:'Alex Chen',    action:'Ran accessibility check — Score: 94',     time:'2h ago',  icon:'♿' },
-  { user:'Sarah Kim',    action:'Created branch: feature/dark-theme',       time:'3h ago',  icon:'🌿' },
-  { user:'Priya Sharma', action:'Approved PR: typography scale update',     time:'1d ago',  icon:'✅' },
-];
-
 const BRANCHES = [
   { name:'main',              tokens:89, status:'stable', updated:'2h ago' },
   { name:'feature/dark-theme',tokens:95, status:'draft',  updated:'1h ago' },
@@ -23,6 +15,7 @@ const BRANCHES = [
 ];
 
 export default function CollabPanel({ toast }: Props) {
+  const snapshots = readSnapshots();
   return (
     <div style={{ padding:'2rem', maxWidth:1000, margin:'0 auto' }}>
       <div className="tf-page-header" style={{ padding:'0 0 1.5rem', border:'none', marginBottom:'1.5rem' }}>
@@ -58,20 +51,11 @@ export default function CollabPanel({ toast }: Props) {
 
         {/* Activity Feed */}
         <div className="tf-card">
-          <div style={{ fontSize:'0.875rem', fontWeight:700, color:'var(--tf-text-primary)', marginBottom:'1rem' }}>Recent Activity</div>
-          <div style={{ display:'flex', flexDirection:'column', gap:'0' }}>
-            {ACTIVITY.map((act, i) => (
-              <div key={`${act.user}-${i}`} style={{ display: 'flex', gap: '0.75rem', padding: '0.625rem 0', borderBottom: i < ACTIVITY.length - 1 ? '1px solid rgba(255,255,255,0.04)' : undefined }}>
-                <div style={{ width:28, height:28, borderRadius:'50%', background:'rgba(124,58,237,0.2)', display:'flex', alignItems:'center', justifyContent:'center', fontSize:'0.75rem', flexShrink:0 }}>{act.icon}</div>
-                <div style={{ flex:1 }}>
-                  <div style={{ fontSize:'0.75rem', color:'var(--tf-text-primary)', fontWeight:500, marginBottom:'1px' }}>
-                    <span style={{ color:'var(--tf-brand-light)' }}>{act.user}</span> {act.action}
-                  </div>
-                  <div style={{ fontSize:'0.6875rem', color:'var(--tf-text-muted)' }}>{act.time}</div>
-                </div>
-              </div>
-            ))}
-          </div>
+          <div style={{ fontSize:'0.875rem', fontWeight:700, color:'var(--tf-text-primary)', marginBottom:'1rem' }}>Storefront snapshots</div>
+          {snapshots.length === 0 && <p>Save a named snapshot in Storefront to see it here.</p>}
+          <ul>{snapshots.map(item => <li key={item.id}>
+            {item.brand} · {item.name} · {new Date(item.savedAt).toLocaleString()}
+          </li>)}</ul>
         </div>
 
         {/* Branch Management */}
