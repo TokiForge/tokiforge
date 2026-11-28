@@ -24,23 +24,20 @@ interface Config extends CssOptions {
   responsive?: boolean;
 }
 
-export async function buildCommand(projectPath: string = process.cwd(), { check = false } = {}): Promise<void> {
+function renderOutputs(projectPath: string) {
   const configPath = path.join(projectPath, 'tokiforge.config.json');
 
   if (!fs.existsSync(configPath)) {
-    console.error('tokiforge.config.json not found. Run "tokiforge init" first.');
-    process.exit(1);
+    throw new Error('tokiforge.config.json not found. Run "tokiforge init" first.');
   }
 
   const config: Config = JSON.parse(fs.readFileSync(configPath, 'utf-8'));
   const inputPath = path.resolve(projectPath, config.input);
 
   if (!fs.existsSync(inputPath)) {
-    console.error(`Token file not found: ${inputPath}`);
-    process.exit(1);
+    throw new Error(`Token file not found: ${inputPath}`);
   }
 
-  console.log('Parsing tokens...');
   const raw = TokenParser.parse(inputPath, { expandReferences: false });
   const tokens = TokenParser.expandReferences(raw);
 
@@ -106,20 +103,35 @@ export async function buildCommand(projectPath: string = process.cwd(), { check 
     outputs.set(responsivePath, responsiveCss);
   }
 
-  const drift: string[] = [];
-  for (const [filename, content] of outputs) {
-    const destination = path.resolve(projectPath, filename);
-    if (check) {
-      if (!fs.existsSync(destination)) drift.push('Missing: ' + filename);
-      else if (!fs.statSync(destination).isFile() || !fs.readFileSync(destination).equals(Buffer.from(content))) {
-        drift.push('Stale: ' + filename);
-      }
-    } else {
-      fs.mkdirSync(path.dirname(destination), { recursive: true });
-      fs.writeFileSync(destination, content);
-      console.log('Generated ' + filename);
+  return outputs;
+}
+
+export function checkBuild(projectPath: string, checkPath?: (file: string) => void) {
+  const files: { file: string; status: 'missing' | 'stale' }[] = [];
+  for (const [file, content] of renderOutputs(projectPath)) {
+    const destination = path.resolve(projectPath, file);
+    checkPath?.(destination);
+    if (!fs.existsSync(destination)) files.push({ file, status: 'missing' });
+    else if (!fs.statSync(destination).isFile() || !fs.readFileSync(destination).equals(Buffer.from(content))) {
+      files.push({ file, status: 'stale' });
     }
   }
-  if (drift.length) throw new Error(drift.join('\n'));
-  console.log(check ? 'Generated outputs are current.' : 'Build complete!');
+  return { current: files.length === 0, files };
+}
+
+export async function buildCommand(projectPath = process.cwd(), { check = false } = {}): Promise<void> {
+  if (check) {
+    const { files } = checkBuild(projectPath);
+    if (files.length) throw new Error(files.map(({ file, status }) =>
+      (status === 'missing' ? 'Missing: ' : 'Stale: ') + file).join('\n'));
+    console.log('Generated outputs are current.');
+    return;
+  }
+  for (const [file, content] of renderOutputs(projectPath)) {
+    const destination = path.resolve(projectPath, file);
+    fs.mkdirSync(path.dirname(destination), { recursive: true });
+    fs.writeFileSync(destination, content);
+    console.log('Generated ' + file);
+  }
+  console.log('Build complete!');
 }

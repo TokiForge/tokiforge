@@ -19,7 +19,7 @@ export class AccessibilityUtils {
    * Large-text thresholds are reported separately.
    */
   static calculateContrast(color1: string, color2: string): AccessibilityMetrics {
-    const ratio = ColorUtils.getContrastRatio(color1, color2);
+    const ratio = ColorUtils.getContrastRatio(color1, color2, false);
     const wcagAALarge = ratio >= 3;
     const wcagAA = ratio >= 4.5;
     const wcagAAALarge = wcagAA;
@@ -34,7 +34,7 @@ export class AccessibilityUtils {
       level = 'fail';
     }
 
-    return { ratio, wcagAA, wcagAAA, wcagAALarge, wcagAAALarge, level };
+    return { ratio: Math.round(ratio * 100) / 100, wcagAA, wcagAAA, wcagAALarge, wcagAAALarge, level };
   }
 
   /**

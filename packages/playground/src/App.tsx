@@ -2,7 +2,11 @@ import React, { useState, useEffect, useCallback, useMemo, lazy, Suspense, type 
 import { ThemeRuntime } from '@tokiforge/core/runtime';
 import type { DesignTokens, ThemeConfig } from '@tokiforge/core/runtime';
 import { readTokensFromUrl } from './share-url';
+import { defaultTokens } from './default-tokens';
+import { setTokenValue, useTokenBrowser } from './use-token-browser';
 import './App.css';
+
+export { defaultTokens };
 
 function lazyWithRetry<T extends React.ComponentType<any>>(
   factory: () => Promise<{ default: T }>
@@ -34,79 +38,6 @@ const StorefrontPanel = lazyWithRetry(() => import('./panels/StorefrontPanel'));
 const ComponentsPanel = lazyWithRetry(() => import('./panels/ComponentsPanel'));
 const FigmaPanel = lazyWithRetry(() => import('./panels/FigmaPanel'));
 const SettingsPanel = lazyWithRetry(() => import('./panels/SettingsPanel'));
-
-export const defaultTokens: DesignTokens = {
-  color: {
-    primary: { value: '#fb7185', type: 'color' },
-    secondary: { value: '#38bdf8', type: 'color' },
-    success: { value: '#4ade80', type: 'color' },
-    warning: { value: '#fbbf24', type: 'color' },
-    danger: { value: '#f87171', type: 'color' },
-    text: {
-      primary: { value: '#fafafa', type: 'color' },
-      secondary: { value: '#a1a1aa', type: 'color' },
-      muted: { value: '#71717a', type: 'color' },
-    },
-    background: {
-      base: { value: '#09090b', type: 'color' },
-      raised: { value: '#111113', type: 'color' },
-      card: { value: '#18181b', type: 'color' },
-    },
-    border: {
-      default: { value: '#27272a', type: 'color' },
-      brand: { value: 'rgba(251,113,133,0.4)', type: 'color' },
-    },
-  },
-  typography: {
-    fontFamily: {
-      sans: { value: "'Plus Jakarta Sans', system-ui, sans-serif", type: 'fontFamily' },
-      mono: { value: "'JetBrains Mono', ui-monospace, monospace", type: 'fontFamily' },
-    },
-    fontSize: {
-      xs: { value: '0.75rem', type: 'dimension' },
-      sm: { value: '0.8125rem', type: 'dimension' },
-      md: { value: '0.875rem', type: 'dimension' },
-      lg: { value: '1.0625rem', type: 'dimension' },
-      xl: { value: '1.25rem', type: 'dimension' },
-      '2xl': { value: '1.5rem', type: 'dimension' },
-      '3xl': { value: '2rem', type: 'dimension' },
-    },
-    fontWeight: {
-      regular: { value: '400', type: 'fontWeight' },
-      medium: { value: '500', type: 'fontWeight' },
-      semibold: { value: '600', type: 'fontWeight' },
-      bold: { value: '700', type: 'fontWeight' },
-    },
-    lineHeight: {
-      tight: { value: '1.2', type: 'custom' },
-      normal: { value: '1.5', type: 'custom' },
-      relaxed: { value: '1.7', type: 'custom' },
-    },
-  },
-  spacing: {
-    '1': { value: '0.25rem', type: 'dimension' },
-    '2': { value: '0.5rem', type: 'dimension' },
-    '3': { value: '0.75rem', type: 'dimension' },
-    '4': { value: '1rem', type: 'dimension' },
-    '5': { value: '1.25rem', type: 'dimension' },
-    '6': { value: '1.5rem', type: 'dimension' },
-    '8': { value: '2rem', type: 'dimension' },
-    '10': { value: '2.5rem', type: 'dimension' },
-    '12': { value: '3rem', type: 'dimension' },
-  },
-  radius: {
-    sm: { value: '6px', type: 'dimension' },
-    md: { value: '8px', type: 'dimension' },
-    lg: { value: '10px', type: 'dimension' },
-    xl: { value: '12px', type: 'dimension' },
-    full: { value: '9999px', type: 'dimension' },
-  },
-  shadow: {
-    sm: { value: '0 1px 2px rgba(0,0,0,0.35)', type: 'custom' },
-    md: { value: '0 8px 20px rgba(0,0,0,0.28)', type: 'custom' },
-    lg: { value: '0 16px 40px rgba(0,0,0,0.35)', type: 'custom' },
-  },
-};
 
 type PanelId =
   | 'storefront'
@@ -189,21 +120,6 @@ function Icon({ name }: { name: IconName }) {
   );
 }
 
-function countTokens(tokens: DesignTokens): number {
-  let n = 0;
-  function walk(obj: unknown): void {
-    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return;
-    const node = obj as Record<string, unknown>;
-    if ('value' in node) {
-      n++;
-      return;
-    }
-    for (const child of Object.values(node)) walk(child);
-  }
-  walk(tokens);
-  return n;
-}
-
 function tokenValue(tokens: DesignTokens, path: string, fallback: string): string {
   const parts = path.split('.');
   let cur: unknown = tokens;
@@ -215,42 +131,6 @@ function tokenValue(tokens: DesignTokens, path: string, fallback: string): strin
     return String((cur as { value: unknown }).value);
   }
   return fallback;
-}
-
-function setTokenValue(tokens: DesignTokens, path: string, value: string): DesignTokens {
-  const parts = path.split('.');
-  function setNested(obj: DesignTokens, keys: string[]): DesignTokens {
-    const [head, ...rest] = keys;
-    if (rest.length === 0) {
-      const prev = (obj[head] as Record<string, unknown> | undefined) ?? {};
-      return { ...obj, [head]: { ...prev, value } };
-    }
-    return { ...obj, [head]: setNested(((obj[head] as DesignTokens) ?? {}) as DesignTokens, rest) };
-  }
-  return setNested(tokens, parts);
-}
-
-type FlatToken = { path: string; value: string; isColor: boolean; group: string };
-
-function flattenTokens(obj: DesignTokens, prefix = ''): FlatToken[] {
-  const out: FlatToken[] = [];
-  for (const [key, val] of Object.entries(obj)) {
-    const path = prefix ? `${prefix}.${key}` : key;
-    if (!val || typeof val !== 'object' || Array.isArray(val)) continue;
-    const node = val as Record<string, unknown>;
-    if ('value' in node) {
-      const value = String(node.value);
-      out.push({
-        path,
-        value,
-        isColor: value.startsWith('#') || value.startsWith('rgb') || value.startsWith('hsl'),
-        group: path.split('.')[0],
-      });
-    } else {
-      out.push(...flattenTokens(val as DesignTokens, path));
-    }
-  }
-  return out;
 }
 
 function PanelLoader() {
@@ -328,23 +208,11 @@ function Workbench({
   setTokens: (t: DesignTokens) => void;
   toast: (m: string, t?: 'success' | 'error' | 'info') => void;
 }) {
-  const flat = useMemo(() => flattenTokens(tokens), [tokens]);
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState<string>('color.primary');
   const [draft, setDraft] = useState(() => tokenValue(tokens, 'color.primary', '#fb7185'));
 
-  const filtered = flat.filter(
-    (t) => t.path.toLowerCase().includes(query.toLowerCase()) || t.value.toLowerCase().includes(query.toLowerCase())
-  );
-  const groups = useMemo(() => {
-    const map = new Map<string, FlatToken[]>();
-    for (const t of filtered) {
-      const list = map.get(t.group) ?? [];
-      list.push(t);
-      map.set(t.group, list);
-    }
-    return [...map.entries()];
-  }, [filtered]);
+  const { flat, groups } = useTokenBrowser(tokens, query);
 
   useEffect(() => {
     setDraft(tokenValue(tokens, selected, ''));
@@ -356,7 +224,7 @@ function Workbench({
   const muted = tokenValue(tokens, 'color.text.secondary', '#a1a1aa');
   const card = tokenValue(tokens, 'color.background.card', '#18181b');
   const radius = tokenValue(tokens, 'radius.md', '8px');
-  const colors = flat.filter((t) => t.isColor).slice(0, 12);
+  const colors = useMemo(() => flat.filter((t) => t.isColor).slice(0, 12), [flat]);
 
   function applyEdit() {
     setTokens(setTokenValue(tokens, selected, draft));
@@ -368,17 +236,19 @@ function Workbench({
       <aside className="tf-bench-side">
         <div className="tf-bench-side-head">
           <h2>Tokens</h2>
-          <span>{countTokens(tokens)}</span>
+          <span>{flat.length}</span>
         </div>
         <div className="tf-bench-search">
           <input
             className="tf-input"
+            aria-label="Filter tokens"
             placeholder="Filter tokens"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
         </div>
         <div className="tf-bench-list">
+          {groups.length === 0 && <p className="tf-empty-results" role="status">No matching tokens</p>}
           {groups.map(([group, items]) => (
             <div className="tf-group" key={group}>
               <div className="tf-group-title">{group}</div>
@@ -387,6 +257,7 @@ function Workbench({
                   key={t.path}
                   type="button"
                   className={`tf-token${selected === t.path ? ' selected' : ''}`}
+                  aria-pressed={selected === t.path}
                   onClick={() => setSelected(t.path)}
                 >
                   {t.isColor ? (

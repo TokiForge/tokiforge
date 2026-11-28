@@ -15,7 +15,7 @@ export class ColorUtils {
     }
 
     const rgbMatch =
-      /^rgba?\(\s*([+-]?[\d.]+%?)\s*[, ]\s*([+-]?[\d.]+%?)\s*[, ]\s*([+-]?[\d.]+%?)(?:\s*[,/]\s*([+-]?[\d.]+%?))?\s*\)?$/i.exec(
+      /^rgba?\(\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+)%?)\s*[, ]\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+)%?)\s*[, ]\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+)%?)(?:\s*[,/]\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+)%?))?\s*\)$/i.exec(
         input
       );
     if (rgbMatch) {
@@ -32,7 +32,7 @@ export class ColorUtils {
     }
 
     const hslMatch =
-      /^hsla?\(\s*([+-]?[\d.]+)(?:deg)?\s*[, ]\s*([\d.]+)%\s*[, ]\s*([\d.]+)%(?:\s*[,/]\s*([+-]?[\d.]+%?))?\s*\)?$/i.exec(
+      /^hsla?\(\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+))(?:deg)?\s*[, ]\s*((?:\d+(?:\.\d+)?|\.\d+))%\s*[, ]\s*((?:\d+(?:\.\d+)?|\.\d+))%(?:\s*[,/]\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+)%?))?\s*\)$/i.exec(
         input
       );
     if (hslMatch) {
@@ -153,9 +153,9 @@ export class ColorUtils {
   }
 
   static hslToRGB(hsl: ColorHSL): ColorRGB {
-    const h = hsl.h / 360;
-    const s = hsl.s / 100;
-    const l = hsl.l / 100;
+    const h = ((hsl.h % 360) + 360) % 360 / 360;
+    const s = Math.max(0, Math.min(100, hsl.s)) / 100;
+    const l = Math.max(0, Math.min(100, hsl.l)) / 100;
 
     let r: number;
     let g: number;
@@ -351,7 +351,7 @@ export class ColorUtils {
    * color is translucent, and is composited over `color2` before measuring.
    * Returns 0 when a color cannot be parsed.
    */
-  static getContrastRatio(color1: string, color2: string): number {
+  static getContrastRatio(color1: string, color2: string, round = true): number {
     const foreground = this.parseColor(color1);
     const background = this.parseColor(color2);
     if (!foreground || !background) return 0;
@@ -365,6 +365,7 @@ export class ColorUtils {
     const lum2 = this.relativeLuminance(solidBackground);
     const lighter = Math.max(lum1, lum2);
     const darker = Math.min(lum1, lum2);
-    return Math.round(((lighter + 0.05) / (darker + 0.05)) * 100) / 100;
+    const ratio = (lighter + 0.05) / (darker + 0.05);
+    return round ? Math.round(ratio * 100) / 100 : ratio;
   }
 }

@@ -7,18 +7,13 @@ test.describe('Visual Regression Tests', () => {
     // Wait for the page to load
     await page.waitForLoadState('networkidle');
     
-    // Take a screenshot of the initial state (light theme)
+    const root = page.locator('html');
+    await expect(root).toHaveAttribute('data-theme', 'dark');
+    await expect(page).toHaveScreenshot('playground-dark-theme.png');
+
+    await page.getByRole('button', { name: 'Toggle theme' }).click();
+    await expect(root).toHaveAttribute('data-theme', 'light');
     await expect(page).toHaveScreenshot('playground-light-theme.png');
-    
-    // Find and click the theme switcher button (adjust selector as needed)
-    const themeSwitcher = page.locator('[data-testid="theme-switcher"]').first();
-    if (await themeSwitcher.count() > 0) {
-      await themeSwitcher.click();
-      await page.waitForTimeout(500); // Wait for theme transition
-      
-      // Take a screenshot after theme switch
-      await expect(page).toHaveScreenshot('playground-dark-theme.png');
-    }
   });
 
   test('playground loads without errors', async ({ page }) => {

@@ -268,6 +268,12 @@ describe('light-dark() export', () => {
 });
 
 describe('ColorUtils additions', () => {
+  it('rejects incomplete channels and normalizes full hue rotations', () => {
+    expect(ColorUtils.parseColor('rgb(0, ., 0)')).toBeNull();
+    expect(ColorUtils.parseColor('rgb(0, 2, 0')).toBeNull();
+    expect(ColorUtils.parseColor('hsl(1080, 100%, 50%)')).toEqual({ r: 255, g: 0, b: 0 });
+  });
+
   it('parses shorthand hex', () => {
     expect(ColorUtils.hexToRGB('#fff')).toEqual({ r: 255, g: 255, b: 255 });
   });
@@ -467,6 +473,21 @@ describe('ThemeController', () => {
     } finally {
       root.destroy();
       preview.destroy();
+    }
+  });
+
+  it('notifies once when the watcher immediately reports the initial theme', () => {
+    const onThemeChange = vi.fn();
+    const controller = new ThemeController(config, { watchSystemTheme: true, onThemeChange });
+    vi.spyOn(controller.runtime, 'watchSystemTheme').mockImplementation(callback => {
+      callback(controller.getTheme());
+      return () => {};
+    });
+    try {
+      controller.init();
+      expect(onThemeChange).toHaveBeenCalledTimes(1);
+    } finally {
+      controller.destroy();
     }
   });
 

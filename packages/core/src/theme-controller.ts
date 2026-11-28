@@ -101,6 +101,7 @@ export class ThemeController {
       this.unwatchSystem = this.runtime.watchSystemTheme((systemTheme) => {
         const available = this.runtime.getAvailableThemes();
         if (
+          systemTheme !== this.snapshot.theme &&
           available.includes(systemTheme) &&
           !this.getPersistedTheme(available)
         ) {

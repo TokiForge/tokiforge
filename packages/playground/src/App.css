@@ -551,3 +551,4 @@
   .tf-editor-layout .tf-token-tree { display: none; }
   .tf-brand-name { display: none; }
 }
+.tf-empty-results { padding: 0 1rem; color: var(--tf-text-2); font-size: 13px; }

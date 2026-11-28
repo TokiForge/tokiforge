@@ -1,3 +1,4 @@
+import { copyText } from '../copy-text';
 import { useState, useRef } from 'react';
 import type { DesignTokens } from '@tokiforge/core/runtime';
 
@@ -260,7 +261,7 @@ export default function AIGenerator({ setTokens, toast }: Props) {
           <div className="tf-code-block">
             <div className="tf-code-header">
               <span className="tf-code-lang">JSON — Design Tokens</span>
-              <button className="tf-btn tf-btn-ghost tf-btn-sm" onClick={() => { navigator.clipboard.writeText(JSON.stringify(generated, null, 2)); toast('Copied!','success'); }}>
+              <button className="tf-btn tf-btn-ghost tf-btn-sm" onClick={() => copyText(JSON.stringify(generated, null, 2), toast, 'Copied!')}>
                 📋 Copy
               </button>
             </div>
