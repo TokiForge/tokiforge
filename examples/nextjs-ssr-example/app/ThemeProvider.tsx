@@ -1,6 +1,6 @@
 'use client';
 
-import { ThemeProvider as BaseThemeProvider } from '@tokiforge/react';
+import { ThemeProvider as BaseThemeProvider } from '@tokiforge/nextjs';
 import { themeConfig } from '../config/tokens';
 import type { ReactNode } from 'react';
 

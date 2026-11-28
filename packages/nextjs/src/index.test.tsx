@@ -2,10 +2,10 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import React from 'react';
 import { render, renderHook, act } from '@testing-library/react';
 import { ThemeProvider, useTheme } from './index';
-import type { ThemeConfig } from '@tokiforge/core';
+import type { ThemeConfig } from '@tokiforge/core/runtime';
 
-vi.mock('@tokiforge/core', async () => {
-  const actual = await vi.importActual('@tokiforge/core');
+vi.mock('@tokiforge/core/runtime', async () => {
+  const actual = await vi.importActual('@tokiforge/core/runtime');
   return {
     ...actual,
     ThemeController: class MockThemeController {

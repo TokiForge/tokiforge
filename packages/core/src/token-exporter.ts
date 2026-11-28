@@ -141,6 +141,14 @@ export class TokenExporter {
 
     const value = token.value as unknown;
 
+    if (value && typeof value === 'object' && 'colorSpace' in value && 'components' in value) {
+      const { colorSpace, components } = value;
+      if ((colorSpace === 'srgb' || colorSpace === 'display-p3') && Array.isArray(components)) {
+        const alpha = 'alpha' in value ? ` / ${value.alpha}` : '';
+        return `color(${colorSpace} ${components.join(' ')}${alpha})`;
+      }
+    }
+
     if (token.type === 'shadow') {
       if (Array.isArray(value)) {
         return value.map((s) => composeShadow(s as TokenNode)).join(', ');
@@ -171,7 +179,7 @@ export class TokenExporter {
 
     const processValue = (key: string, value: unknown, parent: string): void => {
       const fullKey = parent ? `${parent}-${key}` : key;
-      const tokenKey = cssIdent(`${prefix}-${fullKey}`);
+      const tokenKey = cssIdent(prefix ? `${prefix}-${fullKey}` : fullKey);
 
       if (value && typeof value === 'object' && 'value' in (value as TokenNode)) {
         const token = value as TokenValue;

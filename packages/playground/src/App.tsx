@@ -30,6 +30,7 @@ const ExportPanel = lazyWithRetry(() => import('./panels/ExportPanel'));
 const AccessibilityPanel = lazyWithRetry(() => import('./panels/AccessibilityPanel'));
 const AnalyticsPanel = lazyWithRetry(() => import('./panels/AnalyticsPanel'));
 const CollabPanel = lazyWithRetry(() => import('./panels/CollabPanel'));
+const StorefrontPanel = lazyWithRetry(() => import('./panels/StorefrontPanel'));
 const ComponentsPanel = lazyWithRetry(() => import('./panels/ComponentsPanel'));
 const FigmaPanel = lazyWithRetry(() => import('./panels/FigmaPanel'));
 const SettingsPanel = lazyWithRetry(() => import('./panels/SettingsPanel'));
@@ -108,6 +109,7 @@ export const defaultTokens: DesignTokens = {
 };
 
 type PanelId =
+  | 'storefront'
   | 'home'
   | 'ai'
   | 'editor'
@@ -124,6 +126,7 @@ type IconName = 'search' | 'sun' | 'moon' | 'more';
 
 const TABS: Array<{ id: PanelId; label: string }> = [
   { id: 'home', label: 'Playground' },
+  { id: 'storefront', label: 'Storefront' },
   { id: 'editor', label: 'Editor' },
   { id: 'ai', label: 'AI' },
   { id: 'components', label: 'Components' },
@@ -556,6 +559,7 @@ export default function App() {
           {activePanel === 'a11y' && <AccessibilityPanel tokens={tokens} toast={toast} />}
           {activePanel === 'analytics' && <AnalyticsPanel tokens={tokens} />}
           {activePanel === 'collab' && <CollabPanel toast={toast} />}
+          {activePanel === 'storefront' && <StorefrontPanel />}
           {activePanel === 'components' && <ComponentsPanel tokens={tokens} />}
           {activePanel === 'figma' && <FigmaPanel tokens={tokens} toast={toast} />}
           {activePanel === 'settings' && <SettingsPanel theme={theme} setTheme={setTheme} toast={toast} />}

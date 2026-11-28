@@ -64,3 +64,10 @@ jobs:
       - name: Check bundle size (size-limit)
         if: matrix.os == 'ubuntu-latest' && matrix.node == 22
         run: pnpm size
+
+      - name: Check storefront changes and adapter contracts
+        if: matrix.os == 'ubuntu-latest' && matrix.node == 22
+        run: |
+          pnpm --filter @tokiforge/playground build
+          pnpm exec playwright install --with-deps chromium
+          pnpm exec playwright test --config e2e/contracts/playwright.config.ts

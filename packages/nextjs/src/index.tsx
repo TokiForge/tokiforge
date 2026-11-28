@@ -10,7 +10,7 @@ import {
     useSyncExternalStore,
     type ReactNode,
 } from 'react';
-import { ThemeController, type ThemeRuntime, type DesignTokens, type ThemeConfig } from '@tokiforge/core';
+import { ThemeController, type ThemeRuntime, type DesignTokens, type ThemeConfig } from '@tokiforge/core/runtime';
 
 export interface ThemeProviderProps {
     config: ThemeConfig;
@@ -115,6 +115,6 @@ export function useTheme<T extends DesignTokens = DesignTokens>(): ThemeContextT
     return context as ThemeContextType<T>;
 }
 
-export { SSRUtils } from '@tokiforge/core';
-export type { SSRThemeOptions, CriticalCSSOptions } from '@tokiforge/core';
+export { SSRUtils } from '@tokiforge/core/tools';
+export type { SSRThemeOptions, CriticalCSSOptions } from '@tokiforge/core/tools';
 

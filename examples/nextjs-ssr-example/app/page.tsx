@@ -4,8 +4,8 @@ export default function Home() {
   return (
     <main style={{
       minHeight: '100vh',
-      backgroundColor: 'var(--hf-background)',
-      color: 'var(--hf-text-primary)',
+      backgroundColor: 'var(--hf-color-background)',
+      color: 'var(--hf-color-text-primary)',
       padding: 'var(--hf-xl)',
       fontFamily: 'system-ui, -apple-system, sans-serif',
     }}>
@@ -19,14 +19,14 @@ export default function Home() {
           justifyContent: 'space-between',
           alignItems: 'center',
           padding: 'var(--hf-lg)',
-          backgroundColor: 'var(--hf-surface)',
+          backgroundColor: 'var(--hf-color-surface)',
           borderRadius: 'var(--hf-lg)',
-          border: '1px solid var(--hf-border)',
+          border: '1px solid var(--hf-color-border)',
         }}>
           <h1 style={{
             fontSize: 'var(--hf-xl)',
             margin: 0,
-            color: 'var(--hf-primary)',
+            color: 'var(--hf-color-primary)',
           }}>
             TokiForge + Next.js
           </h1>
@@ -34,23 +34,23 @@ export default function Home() {
         </header>
 
         <section style={{
-          backgroundColor: 'var(--hf-surface)',
+          backgroundColor: 'var(--hf-color-surface)',
           padding: 'var(--hf-lg)',
           borderRadius: 'var(--hf-lg)',
-          border: '1px solid var(--hf-border)',
+          border: '1px solid var(--hf-color-border)',
           marginBottom: 'var(--hf-lg)',
         }}>
           <h2 style={{
             fontSize: 'var(--hf-lg)',
             marginTop: 0,
-            color: 'var(--hf-primary)',
+            color: 'var(--hf-color-primary)',
           }}>
             Server-Side Rendering Example
           </h2>
           <p style={{
             fontSize: 'var(--hf-md)',
             lineHeight: '1.6',
-            color: 'var(--hf-text-primary)',
+            color: 'var(--hf-color-text-primary)',
           }}>
             This example demonstrates TokiForge with Next.js App Router including:
           </p>
@@ -73,21 +73,21 @@ export default function Home() {
           gap: 'var(--hf-lg)',
         }}>
           <div style={{
-            backgroundColor: 'var(--hf-surface)',
+            backgroundColor: 'var(--hf-color-surface)',
             padding: 'var(--hf-lg)',
             borderRadius: 'var(--hf-lg)',
-            border: '1px solid var(--hf-border)',
+            border: '1px solid var(--hf-color-border)',
           }}>
             <h3 style={{
               fontSize: 'var(--hf-lg)',
               marginTop: 0,
-              color: 'var(--hf-primary)',
+              color: 'var(--hf-color-primary)',
             }}>
               Primary Button
             </h3>
             <button type="button" style={{
-              backgroundColor: 'var(--hf-primary)',
-              color: 'var(--hf-background)',
+              backgroundColor: 'var(--hf-color-primary)',
+              color: 'var(--hf-color-background)',
               padding: 'var(--hf-sm) var(--hf-lg)',
               borderRadius: 'var(--hf-md)',
               border: 'none',
@@ -100,21 +100,21 @@ export default function Home() {
           </div>
 
           <div style={{
-            backgroundColor: 'var(--hf-surface)',
+            backgroundColor: 'var(--hf-color-surface)',
             padding: 'var(--hf-lg)',
             borderRadius: 'var(--hf-lg)',
-            border: '1px solid var(--hf-border)',
+            border: '1px solid var(--hf-color-border)',
           }}>
             <h3 style={{
               fontSize: 'var(--hf-lg)',
               marginTop: 0,
-              color: 'var(--hf-secondary)',
+              color: 'var(--hf-color-secondary)',
             }}>
               Secondary Button
             </h3>
             <button type="button" style={{
-              backgroundColor: 'var(--hf-secondary)',
-              color: 'var(--hf-background)',
+              backgroundColor: 'var(--hf-color-secondary)',
+              color: 'var(--hf-color-background)',
               padding: 'var(--hf-sm) var(--hf-lg)',
               borderRadius: 'var(--hf-md)',
               border: 'none',
@@ -127,15 +127,15 @@ export default function Home() {
           </div>
 
           <div style={{
-            backgroundColor: 'var(--hf-surface)',
+            backgroundColor: 'var(--hf-color-surface)',
             padding: 'var(--hf-lg)',
             borderRadius: 'var(--hf-lg)',
-            border: '1px solid var(--hf-border)',
+            border: '1px solid var(--hf-color-border)',
           }}>
             <h3 style={{
               fontSize: 'var(--hf-lg)',
               marginTop: 0,
-              color: 'var(--hf-text-primary)',
+              color: 'var(--hf-color-text-primary)',
             }}>
               Input Field
             </h3>
@@ -146,9 +146,9 @@ export default function Home() {
                 width: '100%',
                 padding: 'var(--hf-sm)',
                 borderRadius: 'var(--hf-sm)',
-                border: '1px solid var(--hf-border)',
-                backgroundColor: 'var(--hf-background)',
-                color: 'var(--hf-text-primary)',
+                border: '1px solid var(--hf-color-border)',
+                backgroundColor: 'var(--hf-color-background)',
+                color: 'var(--hf-color-text-primary)',
                 fontSize: 'var(--hf-md)',
                 boxSizing: 'border-box',
               }}
@@ -164,7 +164,7 @@ export default function Home() {
           fontSize: 'var(--hf-sm)',
         }}>
           <p>
-            Built with <span style={{ color: 'var(--hf-primary)' }}>TokiForge</span> and <span style={{ color: 'var(--hf-secondary)' }}>Next.js</span>
+            Built with <span style={{ color: 'var(--hf-color-primary)' }}>TokiForge</span> and <span style={{ color: 'var(--hf-color-secondary)' }}>Next.js</span>
           </p>
         </footer>
       </div>

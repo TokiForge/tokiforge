@@ -1,6 +1,6 @@
 'use client';
 
-import { useTheme } from '@tokiforge/react';
+import { useTheme } from '@tokiforge/nextjs';
 import { setThemeAction } from './actions';
 import { useTransition } from 'react';
 

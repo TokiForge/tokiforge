@@ -1,0 +1,8 @@
+[
+  {
+    "component": "Checkout button",
+    "themes": ["Light", "Dark"],
+    "foreground": "button.text",
+    "background": "button.background"
+  }
+]

@@ -142,9 +142,15 @@ importers:
       '@tokiforge/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@tokiforge/nextjs':
+        specifier: workspace:*
+        version: link:../../packages/nextjs
       '@tokiforge/react':
         specifier: workspace:*
         version: link:../../packages/react
+      '@tokiforge/vue':
+        specifier: workspace:*
+        version: link:../../packages/vue
       '@types/node':
         specifier: ^20.0.0
         version: 20.19.30
@@ -163,6 +169,9 @@ importers:
       react-dom:
         specifier: ^19.2.5
         version: 19.2.5(react@19.2.5)
+      vue:
+        specifier: ^3.5.33
+        version: 3.5.33(typescript@6.0.3)
     devDependencies:
       typescript:
         specifier: ^6.0.3

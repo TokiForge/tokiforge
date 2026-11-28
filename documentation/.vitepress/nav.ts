@@ -47,6 +47,7 @@ export const docsSidebar: DefaultTheme.Sidebar = {
         { text: 'Accessibility', link: '/guide/accessibility' },
         { text: 'Integrations', link: '/guide/integrations' },
         { text: 'Theming', link: '/guide/theming' },
+        { text: 'Token compatibility', link: '/guide/token-compatibility' },
         { text: 'Design Tokens', link: '/guide/design-tokens' },
         { text: 'Custom Exporters', link: '/guide/custom-exporters' },
         { text: 'Performance', link: '/guide/performance' },

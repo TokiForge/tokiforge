@@ -20,6 +20,12 @@
 
 ---
 
+## Try the storefront
+
+From the repository root, run `pnpm install --frozen-lockfile`, then `pnpm --filter @tokiforge/core build` and `pnpm --filter @tokiforge/playground dev --open`. Open **Storefront**, choose Harbor or Orchard, and edit **color.action.primary**. Compare the checkout button in light and dark mode, read its text contrast, and download the edited tokens.
+
+[Reproduce the preview with the CLI and check token compatibility](documentation/guide/token-compatibility.md).
+
 ## Features
 
 - **Framework-agnostic** - Works with React, Vue, Angular, Svelte, Next.js, Remix, Solid, Qwik, or vanilla JS

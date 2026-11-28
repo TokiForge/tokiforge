@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { resolveGroups } from './dtcg-groups';
 import path from 'path';
 import { parse as parseYAML } from 'yaml';
 import type { DesignTokens, TokenParserOptions, TokenValue } from './types';
@@ -112,7 +113,7 @@ export class TokenParser {
       return result;
     };
 
-    return normalize(tokens) as DesignTokens;
+    return normalize(resolveGroups(tokens)) as DesignTokens;
   }
 
   /**
@@ -166,6 +167,14 @@ export class TokenParser {
       }
 
       const node = obj as TokenNode;
+      if (node.type === 'color' && node.value && typeof node.value === 'object' && 'colorSpace' in node.value) {
+        const color = node.value as TokenNode;
+        const valid = ['srgb', 'display-p3'].includes(String(color.colorSpace)) &&
+          Array.isArray(color.components) && color.components.length === 3 &&
+          color.components.every(channel => typeof channel === 'number' && Number.isFinite(channel)) &&
+          (color.alpha === undefined || (typeof color.alpha === 'number' && color.alpha >= 0 && color.alpha <= 1));
+        if (!valid) throw new ValidationError(`Unsupported structured color at ${tokenPath}`, tokenPath);
+      }
       if ('value' in node) {
         const token = node as unknown as TokenValue;
         if (token.value === undefined || token.value === null) {
