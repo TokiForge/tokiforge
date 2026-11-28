@@ -8,10 +8,15 @@ export function projectInput(input?: string): string {
   return path.resolve(fs.existsSync(config) ? JSON.parse(fs.readFileSync(config, 'utf8')).input ?? 'tokens.json' : 'tokens.json');
 }
 
-export function explainToken(name: string, file: string): string {
+export function describeToken(name: string, file: string) {
   const raw = TokenParser.parse(file, { expandReferences: false });
   const { paths, error } = traceTokenPath(indexTokenPaths(raw), name);
   if (error) throw new Error(error);
   const value = indexTokenPaths(TokenParser.expandReferences(raw)).get(name)!.value;
-  return [paths.join(' → '), 'Value: ' + JSON.stringify(value), 'Source: ' + file].join('\n');
+  return { token: name, chain: paths, value, source: file };
+}
+
+export function explainToken(name: string, file: string): string {
+  const { chain, value } = describeToken(name, file);
+  return [chain.join(' → '), 'Value: ' + JSON.stringify(value), 'Source: ' + file].join('\n');
 }

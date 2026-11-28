@@ -1,10 +1,11 @@
+import { projectCSS, type CssOptions } from './project-css.js';
 import { nativeTokens } from './native-tokens.js';
 import * as fs from 'node:fs';
 import * as path from 'path';
 import { TokenParser, TokenExporter, ResponsiveTokens, PlatformExporter } from '@tokiforge/core/node';
 import type { TokenExportOptions, Breakpoint } from '@tokiforge/core/node';
 
-interface Config {
+interface Config extends CssOptions {
   input: string;
   output: {
     css?: string;
@@ -18,15 +19,12 @@ interface Config {
     /** Extra CSS with @media / @container / state rules */
     responsiveCss?: string;
   };
-  prefix?: string;
-  selector?: string;
-  layer?: string;
   breakpoints?: Breakpoint[];
   /** Emit responsive + state CSS next to the main CSS file (default: true when css output is set) */
   responsive?: boolean;
 }
 
-export async function buildCommand(projectPath: string = process.cwd()): Promise<void> {
+export async function buildCommand(projectPath: string = process.cwd(), { check = false } = {}): Promise<void> {
   const configPath = path.join(projectPath, 'tokiforge.config.json');
 
   if (!fs.existsSync(configPath)) {
@@ -43,7 +41,8 @@ export async function buildCommand(projectPath: string = process.cwd()): Promise
   }
 
   console.log('Parsing tokens...');
-  const tokens = TokenParser.parse(inputPath, { validate: true, expandReferences: true });
+  const raw = TokenParser.parse(inputPath, { expandReferences: false });
+  const tokens = TokenParser.expandReferences(raw);
 
   const platforms = {
     ios: { colorFormat: 'uicolor' },
@@ -54,10 +53,7 @@ export async function buildCommand(projectPath: string = process.cwd()): Promise
     .filter(platform => config.output[platform]);
   const native = nativePlatforms.length ? nativeTokens(tokens) : tokens;
 
-  const outputDir = path.join(projectPath, 'dist');
-  if (!fs.existsSync(outputDir)) {
-    fs.mkdirSync(outputDir, { recursive: true });
-  }
+  const outputs = new Map<string, string>();
 
   const formats: Array<{ format: TokenExportOptions['format']; path?: string }> = [
     { format: 'css', path: config.output.css },
@@ -67,36 +63,28 @@ export async function buildCommand(projectPath: string = process.cwd()): Promise
     { format: 'json', path: config.output.json },
   ];
 
-  for (const { format, outputPath } of formats.map((f) => ({ format: f.format, outputPath: f.path }))) {
+  for (const { format, path: outputPath } of formats) {
     if (!outputPath) continue;
 
-    const fullPath = path.resolve(projectPath, outputPath);
-    const dir = path.dirname(fullPath);
-    if (!fs.existsSync(dir)) {
-      fs.mkdirSync(dir, { recursive: true });
-    }
-
     const options: TokenExportOptions = {
-      format: format!,
+      format,
       prefix: config.prefix || 'hf',
       selector: config.selector || ':root',
       variables: format === 'js' || format === 'ts',
       layer: format === 'css' ? config.layer : undefined,
     };
 
-    const content = TokenExporter.export(tokens, options);
-    fs.writeFileSync(fullPath, content);
-    console.log(`Generated ${format!.toUpperCase()}: ${outputPath}`);
+    const content = format === 'css'
+      ? projectCSS(raw, tokens, { ...options, liveAliases: config.liveAliases })
+      : TokenExporter.export(tokens, options);
+    outputs.set(outputPath, content);
   }
 
   for (const platform of nativePlatforms) {
     const filename = config.output[platform];
     if (!filename) continue;
     const content = PlatformExporter.export(native, platform, platforms[platform]);
-    const destination = path.resolve(projectPath, filename);
-    fs.mkdirSync(path.dirname(destination), { recursive: true });
-    fs.writeFileSync(destination, content);
-    console.log(`Generated ${platform}: ${filename}`);
+    outputs.set(filename, content);
   }
 
   const shouldResponsive =
@@ -115,11 +103,23 @@ export async function buildCommand(projectPath: string = process.cwd()): Promise
       (config.output.css
         ? path.join(path.dirname(config.output.css), 'tokens.responsive.css')
         : 'dist/tokens.responsive.css');
-    const fullResponsivePath = path.resolve(projectPath, responsivePath);
-    fs.mkdirSync(path.dirname(fullResponsivePath), { recursive: true });
-    fs.writeFileSync(fullResponsivePath, responsiveCss);
-    console.log(`Generated responsive CSS: ${responsivePath}`);
+    outputs.set(responsivePath, responsiveCss);
   }
 
-  console.log('\nBuild complete!');
+  const drift: string[] = [];
+  for (const [filename, content] of outputs) {
+    const destination = path.resolve(projectPath, filename);
+    if (check) {
+      if (!fs.existsSync(destination)) drift.push('Missing: ' + filename);
+      else if (!fs.statSync(destination).isFile() || !fs.readFileSync(destination).equals(Buffer.from(content))) {
+        drift.push('Stale: ' + filename);
+      }
+    } else {
+      fs.mkdirSync(path.dirname(destination), { recursive: true });
+      fs.writeFileSync(destination, content);
+      console.log('Generated ' + filename);
+    }
+  }
+  if (drift.length) throw new Error(drift.join('\n'));
+  console.log(check ? 'Generated outputs are current.' : 'Build complete!');
 }

@@ -20,6 +20,10 @@
 
 ---
 
+## Connect an MCP client
+
+Run the CLI’s local MCP server to discover tokens, explain aliases, audit CSS, and find usages in your project. [Client setup and available tools](packages/cli/README.md#local-mcp-server).
+
 ## Try the storefront
 
 From the repository root, run `pnpm install --frozen-lockfile`, then `pnpm --filter @tokiforge/core build` and `pnpm --filter @tokiforge/playground dev --open`. Open **Storefront**, choose Harbor or Orchard, and edit **color.action.primary**. Compare the checkout button in light and dark mode, read its text contrast, save a named snapshot, compare or restore an edit, and download the tokens.

@@ -70,4 +70,5 @@ jobs:
         run: |
           pnpm --filter @tokiforge/playground build
           pnpm exec playwright install --with-deps chromium
+          node --test packages/cli/scripts/mcp-contract.mjs
           pnpm exec playwright test --config e2e/contracts/playwright.config.ts

@@ -63,3 +63,45 @@ Add any of these paths to the existing `output` object in `tokiforge.config.json
 ```
 
 The outputs use the existing UIKit Swift, Android XML resource, and React Native TypeScript exporters. Explicit or inherited token types help the exporters identify colors outside a group named `color`. Native colors use sRGB. Supply the structured color’s hex fallback for Display P3 values.
+
+## Check generated files in CI
+
+Run `tokiforge build --check` in a configured project. It renders the same web, responsive, and native files as `build` in memory, then compares their bytes with the configured destinations. It prints every missing or stale output and exits nonzero on drift. Use `tokiforge build` to regenerate the files.
+
+## Audit application CSS and find usages
+
+Try these commands in `examples/storefront`:
+
+```sh
+tokiforge audit-css checkout.css
+tokiforge usages button.background checkout.css
+tokiforge usages palette.brand checkout.css
+```
+
+The legacy checkout’s `#234c87` matches `button.background`, `color.action.primary`, and `palette.brand`. The audit lists all three candidates so you can choose the intended level of the design system. It also reports unmatched hex colors, common color functions, and common dimensions. It compares emitted CSS values, normalizing hexadecimal case and shorthand. Both inspection commands are read-only.
+
+Pass CSS files, directories, or both. With no paths, the CLI walks the current directory. Recursive scans skip dot directories, dependencies, common build directories, and the configured CSS outputs. You can explicitly name a generated CSS file to inspect it. Use `--input <file>` to choose tokens or `--prefix <name>` to override the project prefix.
+
+`usages` lists the declaration’s file, line, selector, property, and referenced variable. A reference to `--hf-button-background` is direct for `button.background` and indirect for `palette.brand`. Indirect results follow whole-token aliases and custom-property declarations in the scanned CSS. These are possible dependencies across the scanned stylesheets. The browser’s selector matching and cascade determine which declaration applies on a particular element.
+
+## Keep CSS aliases live
+
+Set `liveAliases` in `tokiforge.config.json` to an array of whole-token alias paths, or use `true` to retain every whole-token alias. The default is flattened CSS. Build, watch, and build checks share this setting. Native and other exports keep their resolved values.
+
+```json
+{
+  "input": "tokens.json",
+  "output": { "css": "dist/shop.css" },
+  "selector": ".shop",
+  "liveAliases": ["color.action.primary", "button.background"]
+}
+```
+
+Each selected alias and its target must emit a single CSS variable. Select each link you want to stay live. For the example above, put `.shop` on each storefront container and apply a merchant override to that same element:
+
+```css
+.shop.orchard { --hf-palette-brand: #276146; }
+.checkout { background-color: var(--hf-button-background); }
+```
+
+The Orchard checkout follows its new palette color while Harbor keeps the original blue. Scope the generated declarations to the element where you override the palette: custom-property aliases declared only on `:root` are computed there before descendants inherit them.

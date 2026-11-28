@@ -38,6 +38,16 @@ it('generates standalone formats at startup and matches build CSS for every stor
         expect(css).toBe(fs.readFileSync(path.join(dir, 'dist/tokens.css'), 'utf8'));
       }, { timeout: 3000 });
     }
+    fs.writeFileSync(path.join(dir, 'tokiforge.config.json'), JSON.stringify({
+      input: 'input.json', output: { css: 'dist/tokens.css' }, selector: '.shop', liveAliases: true,
+    }));
+    fs.copyFileSync(path.join(fixture, 'tokens.json'), input);
+    await buildCommand(dir);
+    await vi.waitFor(() => {
+      const css = fs.readFileSync(path.join(output, 'tokens.css'), 'utf8');
+      expect(css).toContain('--hf-button-background: var(--hf-color-action-primary);');
+      expect(css).toBe(fs.readFileSync(path.join(dir, 'dist/tokens.css'), 'utf8'));
+    }, { timeout: 3000 });
   } finally {
     watch.mock.results[0]?.value?.close();
     const handler = signals.mock.calls.find(([event]) => event === 'SIGINT')?.[1];

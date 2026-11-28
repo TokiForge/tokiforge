@@ -170,6 +170,10 @@ export class TokenExporter {
     return undefined;
   }
 
+  static variableKey(path: string, prefix = 'hf'): string {
+    return cssIdent(prefix ? `${prefix}-${path}` : path);
+  }
+
   static flattenTokens(
     tokens: DesignTokens,
     prefix: string = 'hf',
@@ -179,7 +183,7 @@ export class TokenExporter {
 
     const processValue = (key: string, value: unknown, parent: string): void => {
       const fullKey = parent ? `${parent}-${key}` : key;
-      const tokenKey = cssIdent(prefix ? `${prefix}-${fullKey}` : fullKey);
+      const tokenKey = this.variableKey(fullKey, prefix);
 
       if (value && typeof value === 'object' && 'value' in (value as TokenNode)) {
         const token = value as TokenValue;

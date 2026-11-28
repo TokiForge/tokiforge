@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { inspectCss } from './commands/css-inspection.js';
 import { previewRename } from './commands/rename.js';
 import { explainToken, projectInput } from './commands/explain.js';
 import { Command } from 'commander';
@@ -28,7 +29,7 @@ program
   .description('Modern Design Token & Theme Engine CLI')
   .version(getVersion())
   .hook('preAction', (_thisCommand, actionCommand) => {
-    if (!process.argv.includes('--help') && !process.argv.includes('-h') && actionCommand && actionCommand.name() !== 'rename') {
+    if (!process.argv.includes('--help') && !process.argv.includes('-h') && actionCommand && !['rename', 'mcp'].includes(actionCommand.name())) {
       showCompactSplash();
     }
   });
@@ -39,9 +40,32 @@ if (process.argv.length === 2) {
 }
 
 program
+  .command('mcp')
+  .description('Serve project token inspection tools to a local MCP client over stdio')
+  .option('--project <directory>', 'TokiForge project directory', process.cwd())
+  .action(async options => {
+    const { serveMcp } = await import('./commands/mcp.js');
+    await serveMcp(options.project, getVersion());
+  });
+
+program
   .command('init')
   .description('Initialize TokiForge in your project')
   .action(() => initCommand());
+
+program
+  .command('audit-css [paths...]')
+  .description('Find hard-coded values and exact design-token matches in CSS files')
+  .option('--input <file>', 'Input tokens (defaults to project configuration)')
+  .option('--prefix <name>', 'CSS variable prefix')
+  .action((paths, options) => console.log(inspectCss(paths, options)));
+
+program
+  .command('usages <token> [paths...]')
+  .description('Find direct and indirect CSS variable references to a token')
+  .option('--input <file>', 'Input tokens (defaults to project configuration)')
+  .option('--prefix <name>', 'CSS variable prefix')
+  .action((token, paths, options) => console.log(inspectCss(paths, options, token)));
 
 program
   .command('explain <token>')
@@ -61,7 +85,8 @@ program
 program
   .command('build')
   .description('Build and export tokens to various formats')
-  .action(() => buildCommand());
+  .option('--check', 'Report missing or stale outputs without writing files')
+  .action(options => buildCommand(process.cwd(), options));
 
 program
   .command('dev')

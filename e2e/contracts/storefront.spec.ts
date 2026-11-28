@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { copyFileSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { copyFileSync, writeFileSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
@@ -54,4 +54,26 @@ test('compares and restores named snapshots after reloading the playground', asy
   await expect(color).toHaveValue('#000000');
   await expect(page.locator('.storefront-previews').first().locator('.storefront-checkout').first())
     .toHaveCSS('background-color', 'rgb(0, 0, 0)');
+});
+
+test('one storefront can override a palette variable without changing its neighbor', async ({ page }) => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'storefront-alias-'));
+  try {
+    copyFileSync(path.resolve('examples/storefront/tokens.json'), path.join(dir, 'tokens.json'));
+    writeFileSync(path.join(dir, 'tokiforge.config.json'), JSON.stringify({
+      input: 'tokens.json', output: { css: 'dist/tokens.css' }, selector: '.shop', liveAliases: true,
+    }));
+    execFileSync(process.execPath, [path.resolve('packages/cli/dist/cli.js'), 'build'], { cwd: dir });
+    await page.setContent('<section class="shop"><button>Harbor</button></section><section class="shop"><button>Orchard</button></section>');
+    await page.addStyleTag({ content: readFileSync(path.join(dir, 'dist/tokens.css'), 'utf8') +
+      '\nbutton { background: var(--hf-button-background); }' });
+    const harbor = page.getByRole('button', { name: 'Harbor' });
+    const orchard = page.getByRole('button', { name: 'Orchard' });
+    await expect(orchard).toHaveCSS('background-color', 'rgb(35, 76, 135)');
+    await page.locator('.shop').nth(1).evaluate(el => (el as HTMLElement).style.setProperty('--hf-palette-brand', '#276146'));
+    await expect(orchard).toHaveCSS('background-color', 'rgb(39, 97, 70)');
+    await expect(harbor).toHaveCSS('background-color', 'rgb(35, 76, 135)');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

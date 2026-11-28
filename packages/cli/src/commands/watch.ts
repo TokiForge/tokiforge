@@ -1,3 +1,4 @@
+import { projectCSS } from './project-css.js';
 import fs from 'node:fs';
 import path from 'path';
 import { TokenParser, TokenExporter, type DesignTokens } from '@tokiforge/core/node';
@@ -24,10 +25,11 @@ export async function watchCommand(input = 'tokens.json', output = 'tokens.gener
         }
 
         const format = /\.ya?ml$/i.test(input) ? 'yaml' : 'json';
-        const resolved = TokenParser.parseContent(newContent, { format });
+        const raw = TokenParser.parseContent(newContent, { format, expandReferences: false });
+        const resolved = TokenParser.expandReferences(raw);
         const tokens = format === 'json' ? JSON.parse(newContent) : resolved;
         const config = findBuildOptions(input);
-        const css = TokenExporter.exportCSS(resolved, config);
+        const css = projectCSS(raw, resolved, config);
 
         // Create output directory if it doesn't exist
         if (!fs.existsSync(output)) {
@@ -71,7 +73,7 @@ function findBuildOptions(input: string) {
     if (!fs.existsSync(file)) continue;
     const config = JSON.parse(fs.readFileSync(file, 'utf8'));
     if (config.input && path.resolve(dir, config.input) === path.resolve(input)) {
-      return { prefix: config.prefix || 'hf', selector: config.selector || ':root', layer: config.layer };
+      return { prefix: config.prefix || 'hf', selector: config.selector || ':root', layer: config.layer, liveAliases: config.liveAliases };
     }
   }
   return { prefix: '' };
