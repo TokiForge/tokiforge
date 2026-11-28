@@ -55,17 +55,18 @@ export function ThemeProvider({
     const onThemeChangeRef = useRef(onThemeChange);
     onThemeChangeRef.current = onThemeChange;
 
-    const controllerRef = useRef<ThemeController | null>(null);
-    controllerRef.current ??= new ThemeController(config, {
-        selector,
-        prefix,
-        defaultTheme: initialTheme,
-        storageKey,
-        persist,
-        watchSystemTheme,
-        onThemeChange: (themeName) => onThemeChangeRef.current?.(themeName),
-    });
-    const controller = controllerRef.current;
+    const controller = useMemo(
+        () => new ThemeController(config, {
+            selector,
+            prefix,
+            defaultTheme: initialTheme,
+            storageKey,
+            persist,
+            watchSystemTheme,
+            onThemeChange: (themeName) => onThemeChangeRef.current?.(themeName),
+        }),
+        [config, selector, prefix, initialTheme, storageKey, persist, watchSystemTheme]
+    );
 
     const snapshot = useSyncExternalStore(
         useCallback((onStoreChange: () => void) => controller.subscribe(onStoreChange), [controller]),

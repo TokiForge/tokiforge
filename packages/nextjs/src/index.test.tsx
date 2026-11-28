@@ -104,6 +104,16 @@ describe('Next.js Integration', () => {
   });
 
   describe('ThemeProvider', () => {
+    it('switches tenant configuration without remounting', () => {
+      function CurrentTheme() {
+        return <span>{useTheme().theme}</span>;
+      }
+      const view = render(<ThemeProvider config={testConfig}><CurrentTheme /></ThemeProvider>);
+      const config = { themes: [{ name: 'tenant', tokens: {} }] };
+      view.rerender(<ThemeProvider config={config}><CurrentTheme /></ThemeProvider>);
+      expect(view.container.textContent).toBe('tenant');
+    });
+
     it('should render children', () => {
       const { container } = render(
         <ThemeProvider config={testConfig}>

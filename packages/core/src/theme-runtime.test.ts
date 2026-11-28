@@ -56,6 +56,7 @@ describe('ThemeRuntime', () => {
         createElement: vi.fn(() => ({
           id: '',
           textContent: '',
+          setAttribute: vi.fn(),
           remove: vi.fn(),
         })),
         getElementById: vi.fn(() => null),
@@ -308,10 +309,11 @@ describe('ThemeRuntime', () => {
     it('should remove style element', () => {
       const styleElement = {
         id: 'tokiforge-theme',
+        setAttribute: vi.fn(),
         remove: vi.fn(),
       };
       
-      vi.spyOn(globalThis.document, 'getElementById').mockReturnValue(styleElement as any);
+      vi.spyOn(globalThis.document, 'createElement').mockReturnValue(styleElement as any);
       
       const runtime = new ThemeRuntime(config);
       runtime.init();

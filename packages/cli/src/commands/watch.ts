@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'path';
+import { TokenParser } from '@tokiforge/core/node';
 
 export async function watchCommand(input = 'tokens.json', output = 'tokens.generated', debounce = 300) {
   try {
@@ -12,7 +13,7 @@ export async function watchCommand(input = 'tokens.json', output = 'tokens.gener
 
     // eslint-disable-next-line no-undef
     let timeout: NodeJS.Timeout;
-    let lastContent = fs.readFileSync(input, 'utf-8');
+    let lastContent: string | undefined;
 
     const handleChange = async () => {
       try {
@@ -22,7 +23,6 @@ export async function watchCommand(input = 'tokens.json', output = 'tokens.gener
           return;
         }
 
-        lastContent = newContent;
         const tokens = JSON.parse(newContent);
 
         // Create output directory if it doesn't exist
@@ -31,7 +31,8 @@ export async function watchCommand(input = 'tokens.json', output = 'tokens.gener
         }
 
         // Generate various export formats
-        await generateFormats(tokens, output);
+        generateFormats(tokens, output);
+        lastContent = newContent;
 
         console.log(`✅ [${new Date().toLocaleTimeString()}] Tokens updated`);
       } catch (error) {
@@ -59,7 +60,7 @@ export async function watchCommand(input = 'tokens.json', output = 'tokens.gener
   }
 }
 
-async function generateFormats(tokens: any, outputDir: string) {
+function generateFormats(tokens: any, outputDir: string) {
   // Generate TypeScript
   const ts = generateTypeScript(tokens);
   fs.writeFileSync(path.join(outputDir, 'tokens.ts'), ts);
@@ -71,11 +72,12 @@ async function generateFormats(tokens: any, outputDir: string) {
   );
 
   // Generate CSS
-  const css = generateCSS(tokens);
+  const normalized = TokenParser.normalizeDTCG(tokens);
+  const css = generateCSS(normalized);
   fs.writeFileSync(path.join(outputDir, 'tokens.css'), css);
 
   // Generate SCSS
-  const scss = generateSCSS(tokens);
+  const scss = generateSCSS(normalized);
   fs.writeFileSync(path.join(outputDir, 'tokens.scss'), scss);
 }
 

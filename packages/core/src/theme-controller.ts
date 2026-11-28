@@ -74,12 +74,8 @@ export class ThemeController {
 
     if (!this.isBrowser()) return theme;
 
-    if (this.options.persist) {
-      const saved = this.readStorage();
-      if (saved && available.includes(saved)) {
-        return saved;
-      }
-    }
+    const saved = this.getPersistedTheme(available);
+    if (saved) return saved;
 
     if (this.options.watchSystemTheme) {
       const systemTheme = ThemeRuntime.detectSystemTheme();
@@ -103,9 +99,10 @@ export class ThemeController {
 
     if (this.options.watchSystemTheme && this.isBrowser()) {
       this.unwatchSystem = this.runtime.watchSystemTheme((systemTheme) => {
+        const available = this.runtime.getAvailableThemes();
         if (
-          this.runtime.getAvailableThemes().includes(systemTheme) &&
-          (!this.options.persist || !this.readStorage())
+          available.includes(systemTheme) &&
+          !this.getPersistedTheme(available)
         ) {
           this.apply(systemTheme, { persist: false });
         }
@@ -209,10 +206,11 @@ export class ThemeController {
     return typeof window !== 'undefined' && typeof document !== 'undefined';
   }
 
-  private readStorage(): string | null {
-    if (!this.isBrowser()) return null;
+  private getPersistedTheme(available: string[]): string | null {
+    if (!this.options.persist || !this.isBrowser()) return null;
     try {
-      return window.localStorage?.getItem(this.options.storageKey) ?? null;
+      const saved = window.localStorage?.getItem(this.options.storageKey);
+      return saved && available.includes(saved) ? saved : null;
     } catch {
       return null;
     }
