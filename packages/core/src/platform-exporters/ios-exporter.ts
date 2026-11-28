@@ -206,18 +206,19 @@ export class IOSExporter {
         .join('');
     }
 
+    const alpha = hexValue.length === 8 ? (Number.parseInt(hexValue.slice(6), 16) / 255).toFixed(4) : '1.0';
     if (format === 'rgb') {
       const r = Number.parseInt(hexValue.slice(0, 2), 16);
       const g = Number.parseInt(hexValue.slice(2, 4), 16);
       const b = Number.parseInt(hexValue.slice(4, 6), 16);
-      return `UIColor(red: ${(r / 255).toFixed(3)}, green: ${(g / 255).toFixed(3)}, blue: ${(b / 255).toFixed(3)}, alpha: 1.0)`;
+      return `UIColor(red: ${(r / 255).toFixed(3)}, green: ${(g / 255).toFixed(3)}, blue: ${(b / 255).toFixed(3)}, alpha: ${alpha})`;
     }
 
     if (format === 'uicolor') {
       const r = Number.parseInt(hexValue.slice(0, 2), 16);
       const g = Number.parseInt(hexValue.slice(2, 4), 16);
       const b = Number.parseInt(hexValue.slice(4, 6), 16);
-      return `UIColor(red: ${r}/255.0, green: ${g}/255.0, blue: ${b}/255.0, alpha: 1.0)`;
+      return `UIColor(red: ${r}/255.0, green: ${g}/255.0, blue: ${b}/255.0, alpha: ${alpha})`;
     }
 
     return `UIColor(hex: "#${hexValue}")`;

@@ -1,271 +1,40 @@
-# @tokiforge/playground
+# TokiForge playground
 
-Visual design token editor, theme preview, and analysis tools for TokiForge.
+The playground lets you edit design tokens, preview them through the core theme runtime, and export the result. The commands below run from the repository root.
 
-## Features
+## Run locally
 
-### 🎨 Token Editor
+Use Node.js 22.12 or newer and pnpm 9. Install the workspace dependencies and build core before starting Vite. The playground imports core through its compiled package entry point.
 
-- Real-time JSON token editing
-- Syntax validation
-- Live preview of changes
-- Multi-theme support
-
-### 👁️ Theme Preview
-
-- Visual token list with color swatches
-- Component preview showcase
-- Real-time theme switching
-- Light and dark theme support
-
-### 🎯 Contrast Ratio Visualizer
-
-- WCAG AA/AAA compliance checker
-- Interactive color pair selection
-- Contrast ratio calculator (4.5:1, 7:1 standards)
-- Visual contrast matrix for all color combinations
-- Real-time pass/fail indicators
-
-### 📊 Token Usage Visualization
-
-- Token statistics and distribution
-- Interactive token hierarchy tree
-- Token type categorization (colors, spacing, typography)
-- Alias detection and visualization
-- Token relationship mapping
-
-### 🔄 Theme Comparison Tool
-
-- Side-by-side theme comparison
-- Difference highlighting
-- Token value diff visualization
-- Comparison statistics (same/different percentages)
-- Filter by changed tokens
-
-### 💾 Export & Share
-
-- Multiple export formats:
-  - JSON (Design Tokens Format)
-  - CSS Variables
-  - TypeScript definitions
-  - SCSS Variables
-- One-click copy to clipboard
-- Download as file
-- Shareable link generation
-- Quick start code snippets for:
-  - React
-  - Vue
-  - CSS import
-
-## Installation
-
-```bash
-npm install @tokiforge/playground
+```sh
+pnpm install --frozen-lockfile
+npm run build:core
+npm run dev --workspace @tokiforge/playground
 ```
 
-## Usage
+Open the local URL printed by Vite (normally http://localhost:5173). Rebuild core after changing its source to pick up the changes in the dev server.
 
-### Development Mode
+## Edit and export a token
 
-```bash
-# Install dependencies
-npm install
+1. In **Playground**, filter for `color.primary` and select its row.
+2. Enter `#2457a7` in the value field. Choose **Apply** or press Enter to update the live theme.
+3. Open **Export** and select **JSON Tokens**. Find the edited value under `color.primary.value`. Use **Download** to keep a copy. Edits live in the current page session.
+4. To add or delete a token, open **More → Token Manager**. A dotted path such as `color.brand.accent` creates a nested token. Changes there also appear in the workbench and exports.
 
-# Start development server
-npm run dev
+## Test and build
 
-# Open http://localhost:5173
+```sh
+npm test --workspace @tokiforge/playground -- --run
+npm test --workspace @tokiforge/playground
+npm run build --workspace @tokiforge/playground
+npm run preview --workspace @tokiforge/playground
 ```
 
-### Building for Production
+The first command runs the suite once. The second starts Vitest in watch mode in an interactive terminal. The production build writes to `packages/playground/dist`. See the [deployment guide](./DEPLOYMENT.md) for hosting instructions.
 
-```bash
-npm run build
-```
+## Extend the playground
 
-### Running Tests
-
-```bash
-# Run tests once
-npm test
-
-# Run tests in watch mode
-npm run test:watch
-```
-
-## Standalone Deployment
-
-The playground can be deployed as a standalone web application. See [DEPLOYMENT.md](./DEPLOYMENT.md) for detailed instructions.
-
-### Quick Deploy Options
-
-**Netlify**
-
-```bash
-netlify deploy --prod
-```
-
-**Vercel**
-
-```bash
-vercel --prod
-```
-
-**GitHub Pages**
-
-- Push to `main` branch
-- GitHub Actions will automatically deploy
-
-## Components
-
-### ContrastVisualizer
-
-Visualizes WCAG contrast ratios between color tokens.
-
-```tsx
-import { ContrastVisualizer } from "@tokiforge/playground";
-
-<ContrastVisualizer tokens={designTokens} />;
-```
-
-### TokenUsageVisualizer
-
-Shows token usage statistics and hierarchy.
-
-```tsx
-import { TokenUsageVisualizer } from "@tokiforge/playground";
-
-<TokenUsageVisualizer tokens={designTokens} />;
-```
-
-### ThemeComparison
-
-Compares multiple themes side-by-side.
-
-```tsx
-import { ThemeComparison } from "@tokiforge/playground";
-
-<ThemeComparison config={themeConfig} />;
-```
-
-### ExportShare
-
-Exports tokens in multiple formats and generates share links.
-
-```tsx
-import { ExportShare } from "@tokiforge/playground";
-
-<ExportShare tokens={designTokens} themeName="light" />;
-```
-
-## Features in Detail
-
-### Contrast Ratio Checker
-
-The contrast visualizer helps ensure your color combinations meet WCAG accessibility standards:
-
-- **WCAG AA Normal**: 4.5:1 contrast ratio
-- **WCAG AAA Normal**: 7:1 contrast ratio
-- **WCAG AA Large**: 3:1 contrast ratio (18pt+ or 14pt+ bold)
-- **WCAG AAA Large**: 4.5:1 contrast ratio
-
-**Benefits:**
-
-- Identify accessibility issues early
-- Ensure compliance with WCAG standards
-- Test all color combinations at once
-- Visual preview of text on backgrounds
-
-### Token Usage Analytics
-
-Understand your token structure and usage patterns:
-
-- **Total token count** across your design system
-- **Type distribution** (colors, spacing, typography, etc.)
-- **Alias tracking** to see token references
-- **Hierarchy visualization** showing token organization
-
-**Benefits:**
-
-- Optimize token structure
-- Identify unused or duplicate tokens
-- Understand token relationships
-- Plan token migrations
-
-### Theme Comparison
-
-Compare themes to understand differences:
-
-- **Side-by-side comparison** of multiple themes
-- **Difference highlighting** for easy identification
-- **Statistics** showing percentage of changed tokens
-- **Value visualization** with color swatches
-
-**Benefits:**
-
-- Validate theme consistency
-- Identify theme-specific tokens
-- Plan theme migrations
-- Debug theme issues
-
-### Export Capabilities
-
-Export tokens in multiple formats:
-
-- **JSON**: Standard Design Tokens Format
-- **CSS**: CSS Custom Properties with prefix
-- **TypeScript**: Typed token definitions
-- **SCSS**: SCSS variables
-
-**Benefits:**
-
-- Integration with any build system
-- Type-safe token usage in TypeScript
-- Copy-paste ready code snippets
-- Framework-specific examples
-
-### Shareable Links
-
-Generate URLs to share token configurations:
-
-```
-https://playground.tokiforge.dev?tokens=eyJjb2xvciI6...
-```
-
-**Benefits:**
-
-- Share designs with team members
-- Collaborate on token configurations
-- Demo design systems
-- Get feedback on tokens
-
-## Browser Support
-
-- Chrome/Edge 90+
-- Firefox 88+
-- Safari 14+
-
-## Performance
-
-- Initial load: <100ms
-- Token parsing: <10ms for 1000 tokens
-- Contrast calculations: <1ms per pair
-- Export generation: <50ms for 1000 tokens
-
-## Contributing
-
-Contributions welcome! Please see [CONTRIBUTING.md](../../CONTRIBUTING.md).
-
-## License
-
-MIT © 2024 TokiForge
-
-## Links
-
-- [Documentation](https://www.sachindilshan.com/)
-- [GitHub](https://github.com/your-org/tokiforge)
-- [npm](https://www.npmjs.com/package/@tokiforge/playground)
-
-## Support
-
-- GitHub Issues: https://github.com/your-org/tokiforge/issues
+- [App.tsx](src/App.tsx) owns the current tokens and passes them to panels. Register a new panel alongside the existing navigation entries and lazy imports.
+- [token-tree.ts](src/token-tree.ts) provides traversal and immutable value updates. Preserve the original value type and token metadata when extending these helpers. [use-token-browser.ts](src/use-token-browser.ts) builds the display and search rows.
+- [export-output.ts](src/export-output.ts) generates file contents. To add a format, implement its output there, register its label and extension in [ExportPanel.tsx](src/panels/ExportPanel.tsx), and add a fixture to [export-output.test.ts](src/__tests__/export-output.test.ts).
+- [workbench-flow.test.tsx](src/__tests__/workbench-flow.test.tsx) renders the app with shared tokens, edits through the UI, and checks the runtime CSS and JSON export. Extend this test when changing how panels share state. Component tests run in a simulated DOM. Use the repository's Playwright suites for browser rendering.

@@ -7,7 +7,7 @@ import React, {
   useMemo,
   useSyncExternalStore,
 } from 'react';
-import { ThemeRuntime, ThemeController } from '@tokiforge/core/runtime';
+import { type ThemeRuntime, ThemeController } from '@tokiforge/core/runtime';
 import type { DesignTokens, ThemeConfig } from '@tokiforge/core/runtime';
 
 interface ThemeContextValue {
@@ -55,18 +55,18 @@ export function ThemeProvider({
   const onThemeChangeRef = useRef(onThemeChange);
   onThemeChangeRef.current = onThemeChange;
 
-  const controllerRef = useRef<ThemeController | null>(null);
-  controllerRef.current ??= new ThemeController(config, {
-    selector,
-    prefix,
-    defaultTheme,
-    storageKey,
-    persist,
-    watchSystemTheme,
-    onThemeChange: (themeName) => onThemeChangeRef.current?.(themeName),
-    runtime: new ThemeRuntime(config),
-  });
-  const controller = controllerRef.current;
+  const controller = useMemo(
+    () => new ThemeController(config, {
+      selector,
+      prefix,
+      defaultTheme,
+      storageKey,
+      persist,
+      watchSystemTheme,
+      onThemeChange: (themeName) => onThemeChangeRef.current?.(themeName),
+    }),
+    [config, selector, prefix, defaultTheme, storageKey, persist, watchSystemTheme]
+  );
 
   const snapshot = useSyncExternalStore(
     useCallback((onStoreChange: () => void) => controller.subscribe(onStoreChange), [controller]),

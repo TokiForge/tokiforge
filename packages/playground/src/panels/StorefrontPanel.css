@@ -1,0 +1,9 @@
+.storefront { max-width: 64rem; margin: auto; padding: clamp(1rem, 4vw, 3rem); }
+.storefront h1 { font-size: 2rem; }
+.storefront p { margin: .75rem 0; }
+.storefront-controls, .storefront-previews { display: flex; flex-wrap: wrap; gap: 1rem; margin: 1.5rem 0; align-items: center; }
+.storefront-controls label { display: inline-flex; gap: .5rem; align-items: center; }
+.storefront-controls a { color: inherit; text-decoration: underline; }
+.storefront-previews article { flex: 1 1 14rem; padding: 2rem; border-radius: 1rem; background: #faf6ed; color: #26231d; }
+.storefront-previews article[data-mode="Dark"] { background: #21272b; color: #f5f4ef; }
+.storefront-checkout { display: inline-block; padding: .65rem 1.25rem; border-radius: .5rem; font-weight: 600; }

@@ -1,0 +1,14 @@
+.tf-editor { display: flex; height: calc(100vh - 52px); overflow: hidden; }
+.tf-editor-sidebar { width: 280px; flex-shrink: 0; display: flex; flex-direction: column; background: var(--tf-bg-card); border-right: 1px solid var(--tf-border); }
+.tf-editor-main { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
+.tf-editor-grid { flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; padding: 1.5rem; }
+.tf-editor .tf-token-row { width: 100%; text-align: left; background: transparent; border: 0; color: inherit; }
+.tf-editor .tf-token-row:hover { background: var(--tf-bg-hover); }
+.tf-editor .tf-token-row.selected { background: var(--tf-accent-soft); }
+.tf-editor .tf-token-row:focus-visible { outline: 2px solid var(--tf-accent-text); outline-offset: -2px; }
+@media (max-width: 760px) {
+  .tf-editor { flex-direction: column; overflow-y: auto; }
+  .tf-editor-sidebar { width: 100%; max-height: 35vh; border-right: 0; border-bottom: 1px solid var(--tf-border); }
+  .tf-editor-main { flex: 1 0 auto; }
+  .tf-editor-grid { grid-template-columns: minmax(0, 1fr); padding: 1rem; }
+}

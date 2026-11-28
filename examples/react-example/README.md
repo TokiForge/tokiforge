@@ -2,7 +2,7 @@
 
 This is a complete example demonstrating how to use TokiForge with React.
 
-> **TokiForge v2.4.0** | **React 18+**
+> **TokiForge v2.5.0** | **React 18+**
 
 ## Setup
 

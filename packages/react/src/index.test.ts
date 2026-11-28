@@ -49,6 +49,20 @@ describe('React Integration', () => {
       expect(container.querySelector('[data-testid="child"]')).toBeDefined();
     });
 
+    it('applies new configuration, selector and prefix on rerender', () => {
+      const ThemeName = () => React.createElement('span', null, useTheme().theme);
+      const child = React.createElement(ThemeName);
+      const view = render(React.createElement(ThemeProvider, { config: testConfig, persist: false }, child));
+      const config = { themes: [{ name: 'brand', tokens: { accent: { value: 'red' } } }] };
+      view.rerender(React.createElement(ThemeProvider, {
+        config, persist: false, selector: '.brand', prefix: 'new',
+      }, child));
+      expect(view.container.textContent).toBe('brand');
+      const css = document.getElementById('tokiforge-theme')?.textContent;
+      expect(css).toContain('.brand');
+      expect(css).toContain('--new-accent');
+    });
+
     it('should cleanup on unmount', () => {
       const { unmount } = render(
         React.createElement(ThemeProvider, { config: testConfig, persist: false }, null)

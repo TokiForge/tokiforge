@@ -1,4 +1,4 @@
-# TokiForge Roadmap v2.4.0+
+# TokiForge Roadmap v2.5.0+
 
 ## Current Status Analysis
 
@@ -476,4 +476,4 @@ We welcome contributions! See [CONTRIBUTING.md](./CONTRIBUTING.md) for guideline
 ---
 
 _Last updated: July 2026_  
-_Version: 2.4.0_
+_Version: 2.5.0_

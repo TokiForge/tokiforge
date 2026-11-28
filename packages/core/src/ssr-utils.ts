@@ -293,11 +293,15 @@ export class SSRUtils {
     }
     
     document.documentElement.setAttribute('data-theme', theme);
-    document.body.className = document.body.className
-      .split(' ')
-      .filter(function(c) { return !c.startsWith('${bodyClassPrefix}-'); })
-      .concat(['${bodyClassPrefix}-' + theme])
-      .join(' ');
+    function applyBodyClass() {
+      document.body.className = document.body.className
+        .split(' ')
+        .filter(function(c) { return !c.startsWith('${bodyClassPrefix}-'); })
+        .concat(['${bodyClassPrefix}-' + theme])
+        .join(' ');
+    }
+    if (document.body) applyBodyClass();
+    else document.addEventListener('DOMContentLoaded', applyBodyClass, { once: true });
   } catch (e) {
     console.error('TokiForge: Failed to apply theme:', e);
   }

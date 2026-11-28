@@ -60,13 +60,13 @@ Requires Angular 17.0+.
 Install globally for easy access:
 
 ```bash
-npm install -g tokiforge-cli@^2.4.0
+npm install -g tokiforge-cli@^2.5.0
 ```
 
 Or use with npx:
 
 ```bash
-npx tokiforge-cli@^2.4.0 init
+npx tokiforge-cli@^2.5.0 init
 ```
 
 ## TypeScript Support
@@ -79,7 +79,7 @@ For vanilla JavaScript projects, you can use the core package via CDN:
 
 ```html
 <script type="module">
-  import { ThemeRuntime } from "https://cdn.jsdelivr.net/npm/@tokiforge/core@2.4.0/dist/index.js";
+  import { ThemeRuntime } from "https://cdn.jsdelivr.net/npm/@tokiforge/core@2.5.0/dist/index.js";
 
   const runtime = new ThemeRuntime({
     themes: [{ name: "default", tokens: myTokens }],
@@ -155,7 +155,7 @@ If you get module not found errors:
 
 If you get `Failed to resolve entry for package "@tokiforge/vue"`:
 
-1. Ensure you're using v2.4.0 or later: `npm install @tokiforge/vue@^2.4.0`
+1. Ensure you're using v2.4.0 or later: `npm install @tokiforge/vue@^2.5.0`
 2. Clear node_modules and reinstall: `rm -rf node_modules package-lock.json && npm install`
 3. See [Troubleshooting Guide](/guide/troubleshooting#vue-package-resolution-error) for details
 

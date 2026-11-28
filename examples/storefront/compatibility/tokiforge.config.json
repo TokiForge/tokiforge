@@ -1,0 +1,7 @@
+{
+  "input": "tokens.json",
+  "output": {
+    "css": "dist/tokens.css"
+  },
+  "responsive": false
+}

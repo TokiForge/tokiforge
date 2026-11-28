@@ -10,7 +10,7 @@ import {
     useSyncExternalStore,
     type ReactNode,
 } from 'react';
-import { ThemeController, type ThemeRuntime, type DesignTokens, type ThemeConfig } from '@tokiforge/core';
+import { ThemeController, type ThemeRuntime, type DesignTokens, type ThemeConfig } from '@tokiforge/core/runtime';
 
 export interface ThemeProviderProps {
     config: ThemeConfig;
@@ -55,17 +55,18 @@ export function ThemeProvider({
     const onThemeChangeRef = useRef(onThemeChange);
     onThemeChangeRef.current = onThemeChange;
 
-    const controllerRef = useRef<ThemeController | null>(null);
-    controllerRef.current ??= new ThemeController(config, {
-        selector,
-        prefix,
-        defaultTheme: initialTheme,
-        storageKey,
-        persist,
-        watchSystemTheme,
-        onThemeChange: (themeName) => onThemeChangeRef.current?.(themeName),
-    });
-    const controller = controllerRef.current;
+    const controller = useMemo(
+        () => new ThemeController(config, {
+            selector,
+            prefix,
+            defaultTheme: initialTheme,
+            storageKey,
+            persist,
+            watchSystemTheme,
+            onThemeChange: (themeName) => onThemeChangeRef.current?.(themeName),
+        }),
+        [config, selector, prefix, initialTheme, storageKey, persist, watchSystemTheme]
+    );
 
     const snapshot = useSyncExternalStore(
         useCallback((onStoreChange: () => void) => controller.subscribe(onStoreChange), [controller]),
@@ -114,6 +115,6 @@ export function useTheme<T extends DesignTokens = DesignTokens>(): ThemeContextT
     return context as ThemeContextType<T>;
 }
 
-export { SSRUtils } from '@tokiforge/core';
-export type { SSRThemeOptions, CriticalCSSOptions } from '@tokiforge/core';
+export { SSRUtils } from '@tokiforge/core/tools';
+export type { SSRThemeOptions, CriticalCSSOptions } from '@tokiforge/core/tools';
 

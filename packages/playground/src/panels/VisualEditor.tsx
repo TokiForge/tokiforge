@@ -1,24 +1,10 @@
-import { useState, useMemo } from 'react';
-import type { DesignTokens, TokenValue } from '@tokiforge/core/runtime';
+import { copyText } from '../copy-text';
+import { useState } from 'react';
+import type { DesignTokens } from '@tokiforge/core/runtime';
 
-interface FlatToken { path: string; value: unknown; type?: string; }
-
-function flattenTokens(obj: DesignTokens, prefix = ''): FlatToken[] {
-  const result: FlatToken[] = [];
-  for (const key in obj) {
-    const path = prefix ? `${prefix}.${key}` : key;
-    const val = obj[key];
-    if (val && typeof val === 'object' && !Array.isArray(val)) {
-      if ('value' in val) {
-        const tv = val as TokenValue;
-        result.push({ path, value: tv.value, type: tv.type });
-      } else {
-        result.push(...flattenTokens(val as DesignTokens, path));
-      }
-    }
-  }
-  return result;
-}
+import { setTokenValue } from '../token-tree';
+import { useTokenBrowser, type FlatToken } from '../use-token-browser';
+import './VisualEditor.css';
 
 interface Props { tokens: DesignTokens; setTokens: (t: DesignTokens) => void; toast: (m: string, t?: 'success'|'error'|'info') => void; }
 
@@ -28,18 +14,7 @@ export default function VisualEditor({ tokens, setTokens, toast }: Props) {
   const [editValue, setEditValue] = useState('');
   const [previewMode, setPreviewMode] = useState<'light'|'dark'>('dark');
 
-  const flat = useMemo(() => flattenTokens(tokens), [tokens]);
-  const filtered = flat.filter(t => t.path.toLowerCase().includes(search.toLowerCase()) || String(t.value).toLowerCase().includes(search.toLowerCase()));
-
-  const groups = useMemo(() => {
-    const g: Record<string, FlatToken[]> = {};
-    filtered.forEach(t => {
-      const top = t.path.split('.')[0];
-      if (!g[top]) g[top] = [];
-      g[top].push(t);
-    });
-    return g;
-  }, [filtered]);
+  const { flat, groups } = useTokenBrowser(tokens, search);
 
   function selectToken(t: FlatToken) {
     setSelectedPath(t.path);
@@ -48,15 +23,7 @@ export default function VisualEditor({ tokens, setTokens, toast }: Props) {
 
   function saveToken() {
     if (!selectedPath) return;
-    const parts = selectedPath.split('.');
-    function setNested(obj: DesignTokens, keys: string[], value: unknown): DesignTokens {
-      const [head, ...rest] = keys;
-      if (rest.length === 0) {
-        return { ...obj, [head]: { ...((obj[head] as any) ?? {}), value } };
-      }
-      return { ...obj, [head]: setNested((obj[head] as DesignTokens) ?? {}, rest, value) };
-    }
-    setTokens(setNested(tokens, parts, editValue));
+    setTokens(setTokenValue(tokens, selectedPath, editValue));
     toast('Token updated ✓', 'success');
   }
 
@@ -64,14 +31,14 @@ export default function VisualEditor({ tokens, setTokens, toast }: Props) {
   const isColor = selected?.type === 'color' || (typeof selected?.value === 'string' && (String(selected.value).startsWith('#') || String(selected.value).startsWith('rgb')));
 
   return (
-    <div style={{ display:'flex', height:'calc(100vh - 52px)', overflow:'hidden' }}>
+    <div className="tf-editor">
       {/* Token Tree */}
-      <div style={{ width:280, background:'var(--tf-bg-card)', borderRight:'1px solid var(--tf-border)', display:'flex', flexDirection:'column', flexShrink:0 }}>
+      <div className="tf-editor-sidebar">
         <div style={{ padding:'0.75rem', borderBottom:'1px solid var(--tf-border)' }}>
-          <input className="tf-input" style={{ fontSize:'0.8125rem' }} placeholder="🔍 Search tokens…" value={search} onChange={e=>setSearch(e.target.value)} />
+          <input className="tf-input" style={{ fontSize:'0.8125rem' }} aria-label="Search tokens" placeholder="Search tokens…" value={search} onChange={e=>setSearch(e.target.value)} />
         </div>
         <div style={{ flex:1, overflowY:'auto', padding:'0.5rem 0' }}>
-          {Object.entries(groups).map(([group, items]) => (
+          {groups.map(([group, items]) => (
             <div key={group}>
               <div style={{ padding:'0.5rem 1rem', fontSize:'0.625rem', fontWeight:700, color:'var(--tf-text-muted)', textTransform:'uppercase', letterSpacing:'0.1em', display:'flex', alignItems:'center', gap:'0.5rem' }}>
                 <span>{group}</span>
@@ -80,18 +47,18 @@ export default function VisualEditor({ tokens, setTokens, toast }: Props) {
               {items.map(token => {
                 const isCol = token.type==='color' || (typeof token.value==='string' && String(token.value).startsWith('#'));
                 return (
-                  <div key={token.path} className={`tf-token-row${selectedPath===token.path?' selected':''}`} onClick={() => selectToken(token)}>
-                    {isCol && <div className="tf-token-swatch" style={{ backgroundColor: String(token.value) }} />}
+                  <button type="button" aria-pressed={selectedPath === token.path} key={token.path} className={`tf-token-row${selectedPath===token.path?' selected':''}`} onClick={() => selectToken(token)}>
+                    {isCol && <span className="tf-token-swatch" style={{ backgroundColor: String(token.value) }} />}
                     <span className="tf-token-name" style={{ color: selectedPath===token.path ? 'var(--tf-brand-light)' : undefined }}>
                       {token.path.split('.').slice(1).join('.') || token.path}
                     </span>
                     <span className="tf-token-val">{String(token.value).length > 14 ? String(token.value).slice(0,14)+'…' : String(token.value)}</span>
-                  </div>
+                  </button>
                 );
               })}
             </div>
           ))}
-          {filtered.length === 0 && (
+          {groups.length === 0 && (
             <div style={{ padding:'2rem', textAlign:'center', color:'var(--tf-text-muted)', fontSize:'0.875rem' }}>No tokens match "{search}"</div>
           )}
         </div>
@@ -101,7 +68,7 @@ export default function VisualEditor({ tokens, setTokens, toast }: Props) {
       </div>
 
       {/* Edit Panel */}
-      <div style={{ flex:1, display:'flex', flexDirection:'column', overflow:'hidden' }}>
+      <div className="tf-editor-main">
         {/* Toolbar */}
         <div style={{ display:'flex', alignItems:'center', gap:'0.5rem', padding:'0.625rem 1rem', background:'var(--tf-bg-card)', borderBottom:'1px solid var(--tf-border)' }}>
           <span style={{ fontSize:'0.75rem', color:'var(--tf-text-muted)' }}>Preview:</span>
@@ -111,13 +78,13 @@ export default function VisualEditor({ tokens, setTokens, toast }: Props) {
             </button>
           ))}
           <div style={{ marginLeft:'auto', display:'flex', gap:'0.5rem' }}>
-            <button className="tf-btn tf-btn-ghost tf-btn-sm" onClick={() => { navigator.clipboard.writeText(JSON.stringify(tokens,null,2)); toast('JSON copied!','success'); }}>
+            <button className="tf-btn tf-btn-ghost tf-btn-sm" onClick={() => copyText(JSON.stringify(tokens, null, 2), toast, 'JSON copied!')}>
               📋 Copy JSON
             </button>
           </div>
         </div>
 
-        <div style={{ flex:1, overflowY:'auto', display:'grid', gridTemplateColumns:'1fr 1fr', gap:'1.5rem', padding:'1.5rem' }}>
+        <div className="tf-editor-grid">
           {/* Token Editor */}
           <div>
             <h2 style={{ fontSize:'1rem', fontWeight:700, color:'var(--tf-text-primary)', marginBottom:'1rem' }}>Token Editor</h2>

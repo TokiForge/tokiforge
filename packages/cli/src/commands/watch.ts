@@ -1,5 +1,7 @@
+import { projectCSS } from './project-css.js';
 import fs from 'node:fs';
 import path from 'path';
+import { TokenParser, TokenExporter, type DesignTokens } from '@tokiforge/core/node';
 
 export async function watchCommand(input = 'tokens.json', output = 'tokens.generated', debounce = 300) {
   try {
@@ -12,7 +14,7 @@ export async function watchCommand(input = 'tokens.json', output = 'tokens.gener
 
     // eslint-disable-next-line no-undef
     let timeout: NodeJS.Timeout;
-    let lastContent = fs.readFileSync(input, 'utf-8');
+    let lastContent: string | undefined;
 
     const handleChange = async () => {
       try {
@@ -22,8 +24,12 @@ export async function watchCommand(input = 'tokens.json', output = 'tokens.gener
           return;
         }
 
-        lastContent = newContent;
-        const tokens = JSON.parse(newContent);
+        const format = /\.ya?ml$/i.test(input) ? 'yaml' : 'json';
+        const raw = TokenParser.parseContent(newContent, { format, expandReferences: false });
+        const resolved = TokenParser.expandReferences(raw);
+        const tokens = format === 'json' ? JSON.parse(newContent) : resolved;
+        const config = findBuildOptions(input);
+        const css = projectCSS(raw, resolved, config);
 
         // Create output directory if it doesn't exist
         if (!fs.existsSync(output)) {
@@ -31,7 +37,8 @@ export async function watchCommand(input = 'tokens.json', output = 'tokens.gener
         }
 
         // Generate various export formats
-        await generateFormats(tokens, output);
+        generateFormats(tokens, output, css, resolved);
+        lastContent = newContent;
 
         console.log(`✅ [${new Date().toLocaleTimeString()}] Tokens updated`);
       } catch (error) {
@@ -39,7 +46,8 @@ export async function watchCommand(input = 'tokens.json', output = 'tokens.gener
       }
     };
 
-    const watcher = fs.watch(input, () => {
+    const watcher = fs.watch(path.dirname(path.resolve(input)), (_, filename) => {
+      if (filename && filename !== path.basename(input)) return;
       clearTimeout(timeout);
       timeout = setTimeout(handleChange, debounce);
     });
@@ -59,7 +67,19 @@ export async function watchCommand(input = 'tokens.json', output = 'tokens.gener
   }
 }
 
-async function generateFormats(tokens: any, outputDir: string) {
+function findBuildOptions(input: string) {
+  for (const dir of new Set([path.dirname(path.resolve(input)), process.cwd()])) {
+    const file = path.join(dir, 'tokiforge.config.json');
+    if (!fs.existsSync(file)) continue;
+    const config = JSON.parse(fs.readFileSync(file, 'utf8'));
+    if (config.input && path.resolve(dir, config.input) === path.resolve(input)) {
+      return { prefix: config.prefix || 'hf', selector: config.selector || ':root', layer: config.layer, liveAliases: config.liveAliases };
+    }
+  }
+  return { prefix: '' };
+}
+
+function generateFormats(tokens: unknown, outputDir: string, css: string, resolved: DesignTokens) {
   // Generate TypeScript
   const ts = generateTypeScript(tokens);
   fs.writeFileSync(path.join(outputDir, 'tokens.ts'), ts);
@@ -71,60 +91,19 @@ async function generateFormats(tokens: any, outputDir: string) {
   );
 
   // Generate CSS
-  const css = generateCSS(tokens);
   fs.writeFileSync(path.join(outputDir, 'tokens.css'), css);
 
   // Generate SCSS
-  const scss = generateSCSS(tokens);
+  const scss = Object.entries(TokenExporter.flattenTokens(resolved, ''))
+    .map(([key, value]) => `$${key.replace(/-/g, '_')}: ${value};`).join('\n');
   fs.writeFileSync(path.join(outputDir, 'tokens.scss'), scss);
 }
 
-function generateTypeScript(tokens: any): string {
+function generateTypeScript(tokens: unknown): string {
   return `// Auto-generated on ${new Date().toISOString()}
 
 export const tokens = ${JSON.stringify(tokens, null, 2)};
 
 export type Tokens = typeof tokens;
 `;
-}
-
-function generateCSS(tokens: any): string {
-  const lines: string[] = [':root {'];
-
-  const flatten = (obj: any, prefix = '') => {
-    for (const [key, value] of Object.entries(obj)) {
-      const fullKey = prefix ? `${prefix}-${key}` : key;
-
-      if (value && typeof value === 'object' && !('value' in value)) {
-        flatten(value, fullKey);
-      } else if (value && typeof value === 'object' && 'value' in value) {
-        lines.push(`  --${fullKey}: ${value.value};`);
-      }
-    }
-  };
-
-  flatten(tokens);
-  lines.push('}');
-
-  return lines.join('\n');
-}
-
-function generateSCSS(tokens: any): string {
-  const lines: string[] = [];
-
-  const flatten = (obj: any, prefix = '') => {
-    for (const [key, value] of Object.entries(obj)) {
-      const fullKey = prefix ? `${prefix}-${key}` : key;
-      const scssVar = fullKey.replace(/-/g, '_').toLowerCase();
-
-      if (value && typeof value === 'object' && !('value' in value)) {
-        flatten(value, fullKey);
-      } else if (value && typeof value === 'object' && 'value' in value) {
-        lines.push(`$${scssVar}: ${value.value};`);
-      }
-    }
-  };
-
-  flatten(tokens);
-  return lines.join('\n');
 }

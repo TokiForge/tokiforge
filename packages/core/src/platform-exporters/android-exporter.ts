@@ -204,6 +204,7 @@ export class AndroidExporter {
       return ((r << 16) | (g << 8) | b).toString();
     }
 
+    if (hexValue.length === 8) return `#${hexValue.slice(6)}${hexValue.slice(0, 6)}`;
     if (format === 'argb') {
       return `#FF${hexValue}`;
     }

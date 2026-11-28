@@ -7,7 +7,7 @@ import { cookies } from 'next/headers';
  * This ensures the theme persists across page reloads.
  */
 export async function setThemeAction(theme: string) {
-  cookies().set('tokiforge-theme', theme, {
+  (await cookies()).set('tokiforge-theme', theme, {
     path: '/',
     maxAge: 31536000, // 1 year
     sameSite: 'lax',

@@ -5,14 +5,14 @@ description: Get started with TokiForge in minutes. Quick installation, basic us
 
 # Quick Start
 
-> **TokiForge v2.4.0**
+> **TokiForge v2.5.0**
 
 Get up and running with TokiForge in 5 minutes!
 
 ## Step 1: Install
 
 ```bash
-npm install @tokiforge/core@^2.4.0 @tokiforge/react@^2.4.0
+npm install @tokiforge/core@^2.5.0 @tokiforge/react@^2.5.0
 ```
 
 ## Step 2: Create Tokens

@@ -30,38 +30,21 @@ jobs:
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
-        with:
-          version: 9
 
-      - name: Install and build CLI
+      - name: Build token parser
         run: |
           pnpm install --frozen-lockfile
           pnpm --filter @tokiforge/core run build
-          pnpm --filter tokiforge-cli run build
 
-      - name: Diff changed token files
-        id: diff
+      - name: Review token impact
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
-          BASE_SHA="${{ github.event.pull_request.base.sha }}"
-          REPORT="token-diff-report.md"
-          echo "## Design token changes" > "$REPORT"
-          CHANGED=$(git diff --name-only "$BASE_SHA"...HEAD -- '**/tokens.json' '**/tokens.yaml' '**/tokens.yml')
-          if [ -z "$CHANGED" ]; then
-            echo "No token files changed." >> "$REPORT"
-          fi
-          for file in $CHANGED; do
-            echo "" >> "$REPORT"
-            echo "### \`$file\`" >> "$REPORT"
-            if git cat-file -e "$BASE_SHA:$file" 2>/dev/null; then
-              git show "$BASE_SHA:$file" > /tmp/base-tokens.json
-              node packages/cli/dist/cli.js diff /tmp/base-tokens.json "$file" --format compact >> "$REPORT" || true
-            else
-              echo "New token file." >> "$REPORT"
-            fi
-          done
-          cat "$REPORT"
+          node packages/cli/scripts/review-tokens.mjs "$BASE_SHA" > token-diff-report.md
+          cat token-diff-report.md >> "$GITHUB_STEP_SUMMARY"
 
       - name: Comment on PR
+        if: github.event.pull_request.head.repo.full_name == github.repository
         uses: marocchino/sticky-pull-request-comment@v2
         with:
           header: token-diff

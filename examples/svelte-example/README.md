@@ -2,7 +2,7 @@
 
 This example demonstrates how to use TokiForge with Svelte.
 
-> **TokiForge v2.4.0** | **Svelte 4+**
+> **TokiForge v2.5.0** | **Svelte 4+**
 
 ## Getting Started
 
@@ -66,9 +66,9 @@ npm run preview
 ```
 svelte-example/
 +-- src/
-¦   +-- App.svelte       # Main component
-¦   +-- tokens.json      # Design tokens
-¦   +-- main.ts          # Entry point
+ï¿½   +-- App.svelte       # Main component
+ï¿½   +-- tokens.json      # Design tokens
+ï¿½   +-- main.ts          # Entry point
 +-- index.html
 +-- package.json
 +-- vite.config.ts

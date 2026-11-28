@@ -268,6 +268,12 @@ describe('light-dark() export', () => {
 });
 
 describe('ColorUtils additions', () => {
+  it('rejects incomplete channels and normalizes full hue rotations', () => {
+    expect(ColorUtils.parseColor('rgb(0, ., 0)')).toBeNull();
+    expect(ColorUtils.parseColor('rgb(0, 2, 0')).toBeNull();
+    expect(ColorUtils.parseColor('hsl(1080, 100%, 50%)')).toEqual({ r: 255, g: 0, b: 0 });
+  });
+
   it('parses shorthand hex', () => {
     expect(ColorUtils.hexToRGB('#fff')).toEqual({ r: 255, g: 255, b: 255 });
   });
@@ -447,6 +453,59 @@ describe('ThemeController', () => {
       window.localStorage.removeItem('tokiforge-theme');
     } catch {
       // localStorage may be unavailable in this environment
+    }
+  });
+
+  it('keeps root and preview styles independent through switches and teardown', () => {
+    const root = new ThemeController(config, { persist: false });
+    const preview = new ThemeController(config, { persist: false, selector: '.preview' });
+    try {
+      root.init();
+      const css = document.getElementById('tokiforge-theme')?.textContent;
+      expect(css).toContain(':root');
+      preview.init();
+      preview.setTheme('dark');
+      expect(document.head.textContent).toContain('.preview');
+      expect(document.getElementById('tokiforge-theme')?.textContent).toBe(css);
+      preview.destroy();
+      expect(document.head.textContent).not.toContain('.preview');
+      expect(document.getElementById('tokiforge-theme')?.textContent).toBe(css);
+    } finally {
+      root.destroy();
+      preview.destroy();
+    }
+  });
+
+  it('notifies once when the watcher immediately reports the initial theme', () => {
+    const onThemeChange = vi.fn();
+    const controller = new ThemeController(config, { watchSystemTheme: true, onThemeChange });
+    vi.spyOn(controller.runtime, 'watchSystemTheme').mockImplementation(callback => {
+      callback(controller.getTheme());
+      return () => {};
+    });
+    try {
+      controller.init();
+      expect(onThemeChange).toHaveBeenCalledTimes(1);
+    } finally {
+      controller.destroy();
+    }
+  });
+
+  it('follows OS changes when storage names a retired theme', () => {
+    window.localStorage.setItem('tokiforge-theme', 'retired');
+    const controller = new ThemeController(config, { watchSystemTheme: true });
+    const watch = vi.spyOn(controller.runtime, 'watchSystemTheme').mockReturnValue(() => {});
+    try {
+      controller.init();
+      const onSystemChange = watch.mock.calls[0][0];
+      onSystemChange('light');
+      onSystemChange('dark');
+      expect(controller.getTheme()).toBe('dark');
+      controller.setTheme('light');
+      onSystemChange('dark');
+      expect(controller.getTheme()).toBe('light');
+    } finally {
+      controller.destroy();
     }
   });
 

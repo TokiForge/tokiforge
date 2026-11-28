@@ -1,0 +1,10 @@
+{
+  "input": "tokens.json",
+  "output": {
+    "css": "dist/tokens.css",
+    "ios": "dist/DesignTokens.swift",
+    "android": "dist/values/tokens.xml",
+    "react-native": "dist/tokens.native.ts"
+  },
+  "responsive": false
+}

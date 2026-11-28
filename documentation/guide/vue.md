@@ -5,14 +5,14 @@ description: Complete guide to using TokiForge with Vue 3. Learn how to use prov
 
 # Vue Guide
 
-> **TokiForge v2.4.0** | **Vue 3+**
+> **TokiForge v2.5.0** | **Vue 3+**
 
 Complete guide to using TokiForge with Vue 3.
 
 ## Installation
 
 ```bash
-npm install @tokiforge/vue@^2.4.0 @tokiforge/core@^2.4.0
+npm install @tokiforge/vue@^2.5.0 @tokiforge/core@^2.5.0
 ```
 
 ## Setup

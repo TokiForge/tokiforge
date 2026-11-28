@@ -1,0 +1,12 @@
+<evaluation fixture="examples/storefront">
+  <qa_pair><question>Which primitive supplies the legacy checkout background and the token-based checkout background?</question><answer>palette.brand</answer></qa_pair>
+  <qa_pair><question>Which semantic token sits between the checkout background and that primitive?</question><answer>color.action.primary</answer></qa_pair>
+  <qa_pair><question>What resolved hex value does the token-based checkout use for its text?</question><answer>#ffffff</answer></qa_pair>
+  <qa_pair><question>How many token paths match the legacy checkout background literal?</question><answer>3</answer></qa_pair>
+  <qa_pair><question>Which button token matches the legacy checkout’s shorthand white color?</question><answer>button.text</answer></qa_pair>
+  <qa_pair><question>What custom property makes the checkout background an indirect use of the brand primitive?</question><answer>--hf-button-background</answer></qa_pair>
+  <qa_pair><question>On which file and line does the checkout directly reference the button background token?</question><answer>checkout.css:3</answer></qa_pair>
+  <qa_pair><question>How many links separate the checkout background token from its primitive?</question><answer>2</answer></qa_pair>
+  <qa_pair><question>When listing the button group one path per page, which primitive supplies the second result?</question><answer>palette.ink</answer></qa_pair>
+  <qa_pair><question>Which selector contains both hard-coded checkout colors?</question><answer>.checkout-legacy</answer></qa_pair>
+</evaluation>

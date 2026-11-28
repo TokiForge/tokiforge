@@ -1,3 +1,7 @@
+# Release v2.5.0
+
+TokiForge 2.5.0 is the latest stable version.
+
 # Release v2.4.0 - Runtime/Node Split, Modern CSS & Adapter Unification (2026-09-26)
 
 ## Overview

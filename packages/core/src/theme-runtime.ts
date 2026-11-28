@@ -4,6 +4,7 @@ import { TokenExporter } from './token-exporter';
 
 export class ThemeRuntime {
   private readonly themes: Map<string, DesignTokens>;
+  private styleElement: HTMLStyleElement | null = null;
   private currentTheme: string | null = null;
   private readonly defaultTheme: string;
   private systemThemeWatcher: (() => void) | null = null;
@@ -84,9 +85,8 @@ export class ThemeRuntime {
       this.systemThemeWatcher = null;
     }
 
-    if (typeof document !== 'undefined') {
-      document.getElementById('tokiforge-theme')?.remove();
-    }
+    this.styleElement?.remove();
+    this.styleElement = null;
   }
 
   watchSystemTheme(callback: (systemTheme: string) => void): () => void {
@@ -138,17 +138,20 @@ export class ThemeRuntime {
     if (typeof document === 'undefined') return;
 
     const css = this.generateCSS(tokens, selector, prefix);
-    const styleId = 'tokiforge-theme';
-
-    let styleElement = document.getElementById(styleId) as HTMLStyleElement | null;
-    if (!styleElement) {
-      styleElement = document.createElement('style');
-      styleElement.id = styleId;
-      document.head.appendChild(styleElement);
+    if (!this.styleElement) {
+      const existing = document.getElementById('tokiforge-theme');
+      if (existing instanceof HTMLStyleElement && !existing.hasAttribute('data-tokiforge-runtime')) {
+        this.styleElement = existing;
+      } else {
+        this.styleElement = document.createElement('style');
+        if (!existing) this.styleElement.id = 'tokiforge-theme';
+        document.head.appendChild(this.styleElement);
+      }
+      this.styleElement.setAttribute('data-tokiforge-runtime', '');
     }
 
-    if (styleElement.textContent !== css) {
-      styleElement.textContent = css;
+    if (this.styleElement.textContent !== css) {
+      this.styleElement.textContent = css;
     }
   }
 

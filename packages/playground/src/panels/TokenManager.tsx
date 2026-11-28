@@ -1,26 +1,8 @@
+import { flattenTokens, setTokenValue } from '../token-tree';
 import { useState, useMemo } from 'react';
 import type { DesignTokens, TokenValue } from '@tokiforge/core/runtime';
 
 type TokenType = 'color' | 'dimension' | 'fontFamily' | 'fontWeight' | 'duration' | 'custom';
-interface FlatToken { path: string; value: unknown; type?: TokenType; }
-
-function flattenTokens(obj: DesignTokens, prefix = ''): FlatToken[] {
-  const result: FlatToken[] = [];
-  for (const key of Object.keys(obj)) {
-    const path = prefix ? `${prefix}.${key}` : key;
-    const val = obj[key];
-    if (val && typeof val === 'object' && !Array.isArray(val)) {
-      if ('value' in val) {
-        const node = val as Record<string, unknown>;
-        result.push({ path, value: node.value, type: node.type as TokenType | undefined });
-      } else {
-        result.push(...flattenTokens(val as DesignTokens, path));
-      }
-    }
-  }
-  return result;
-}
-
 type FilterType = 'all' | 'color' | 'dimension' | 'fontFamily' | 'custom' | 'duration';
 const TYPE_ICONS: Record<string, string> = {
   color: '🎨', dimension: '📏', fontFamily: '🔤', custom: '⚙️', duration: '⏱️', fontWeight: '🅱️',
@@ -37,16 +19,6 @@ function setNestedToken(obj: DesignTokens, keys: string[], token: TokenValue): D
   const [head, ...rest] = keys;
   if (rest.length === 0) return { ...obj, [head]: token };
   return { ...obj, [head]: setNestedToken((obj[head] as DesignTokens) ?? {}, rest, token) };
-}
-
-// Helper: update only the value field of an existing nested token
-function updateNestedValue(obj: DesignTokens, keys: string[], newValue: string): DesignTokens {
-  const [head, ...rest] = keys;
-  if (rest.length === 0) {
-    const existing = obj[head] as Record<string, unknown>;
-    return { ...obj, [head]: { ...existing, value: newValue } };
-  }
-  return { ...obj, [head]: updateNestedValue((obj[head] as DesignTokens) ?? {}, rest, newValue) };
 }
 
 // Helper: delete a nested token
@@ -107,8 +79,7 @@ export default function TokenManager({ tokens, setTokens, toast }: Props) {
   }
 
   function saveEdit(path: string) {
-    const parts = path.split('.');
-    setTokens(updateNestedValue(tokens, parts, editValue));
+    setTokens(setTokenValue(tokens, path, editValue));
     setEditingPath(null);
     toast('Token saved ✓', 'success');
   }

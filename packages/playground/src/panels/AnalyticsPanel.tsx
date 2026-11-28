@@ -1,24 +1,6 @@
+import { flattenTokens } from '../token-tree';
 import { useMemo } from 'react';
 import type { DesignTokens } from '@tokiforge/core/runtime';
-
-interface FlatToken { path: string; value: unknown; type?: string; }
-
-function flattenTokens(obj: DesignTokens, prefix = ''): FlatToken[] {
-  const result: FlatToken[] = [];
-  for (const key of Object.keys(obj)) {
-    const path = prefix ? `${prefix}.${key}` : key;
-    const val = obj[key];
-    if (val && typeof val === 'object' && !Array.isArray(val)) {
-      const node = val as Record<string, unknown>;
-      if ('value' in node) {
-        result.push({ path, value: node.value, type: node.type as string | undefined });
-      } else {
-        result.push(...flattenTokens(val as DesignTokens, path));
-      }
-    }
-  }
-  return result;
-}
 
 interface Props { tokens: DesignTokens; }
 

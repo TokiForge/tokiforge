@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import path from 'path';
+import { resolveGroups } from './dtcg-groups';
 import { parse as parseYAML } from 'yaml';
 import type { DesignTokens, TokenParserOptions, TokenValue } from './types';
 import { ParseError, ValidationError } from './types';
@@ -7,6 +7,12 @@ import { ParseError, ValidationError } from './types';
 type TokenNode = Record<string, unknown>;
 
 export class TokenParser {
+  /** Read a token document before inheritance and alias resolution. */
+  static readSource(filePath: string): unknown {
+    const content = fs.readFileSync(filePath, 'utf8');
+    return /\.ya?ml$/i.test(filePath) ? parseYAML(content) : JSON.parse(content);
+  }
+
   static parse(filePath: string, options: TokenParserOptions = {}): DesignTokens {
     const { validate = true, expandReferences = true } = options;
 
@@ -15,18 +21,7 @@ export class TokenParser {
         throw new ParseError(`Token file not found: ${filePath}`, filePath);
       }
 
-      const content = fs.readFileSync(filePath, 'utf-8');
-      const ext = path.extname(filePath).toLowerCase();
-
-      let tokens: DesignTokens;
-
-      if (ext === '.yaml' || ext === '.yml') {
-        tokens = parseYAML(content) as DesignTokens;
-      } else {
-        tokens = JSON.parse(content) as DesignTokens;
-      }
-
-      tokens = this.normalizeDTCG(tokens);
+      let tokens = this.normalizeDTCG(this.readSource(filePath) as DesignTokens);
 
       if (validate) {
         this.validate(tokens);
@@ -112,7 +107,7 @@ export class TokenParser {
       return result;
     };
 
-    return normalize(tokens) as DesignTokens;
+    return normalize(resolveGroups(tokens)) as DesignTokens;
   }
 
   /**
@@ -166,6 +161,14 @@ export class TokenParser {
       }
 
       const node = obj as TokenNode;
+      if (node.type === 'color' && node.value && typeof node.value === 'object' && 'colorSpace' in node.value) {
+        const color = node.value as TokenNode;
+        const valid = ['srgb', 'display-p3'].includes(String(color.colorSpace)) &&
+          Array.isArray(color.components) && color.components.length === 3 &&
+          color.components.every(channel => typeof channel === 'number' && Number.isFinite(channel)) &&
+          (color.alpha === undefined || (typeof color.alpha === 'number' && color.alpha >= 0 && color.alpha <= 1));
+        if (!valid) throw new ValidationError(`Unsupported structured color at ${tokenPath}`, tokenPath);
+      }
       if ('value' in node) {
         const token = node as unknown as TokenValue;
         if (token.value === undefined || token.value === null) {

@@ -1,11 +1,11 @@
 # @tokiforge/storybook
 
-Storybook addon for TokiForge design tokens (v2.4.0). View and switch themes directly in Storybook.
+Storybook addon for TokiForge design tokens (v2.5.0). View and switch themes directly in Storybook.
 
 ## Installation
 
 ```bash
-npm install @tokiforge/storybook@^2.4.0 @tokiforge/core@^2.4.0
+npm install @tokiforge/storybook@^2.5.0 @tokiforge/core@^2.5.0
 ```
 
 ## Usage

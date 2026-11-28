@@ -10,14 +10,15 @@ export const metadata: Metadata = {
   description: 'Server-side rendering example with TokiForge',
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   // Get theme from cookies (server-side)
-  const cookieStore = cookies();
-  const theme = cookieStore.get('tokiforge-theme')?.value || 'light';
+  const cookieStore = await cookies();
+  const saved = cookieStore.get('tokiforge-theme')?.value;
+  const theme = themeConfig.themes.some(t => t.name === saved) ? saved! : 'light';
 
   // Generate inline CSS and hydration script to prevent FOUC
   const { style, script } = SSRUtils.generateSSRHead(themeConfig, {

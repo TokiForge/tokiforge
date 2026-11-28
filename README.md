@@ -2,6 +2,8 @@
 
 # TokiForge
 
+Latest stable version: **2.5.0**
+
 **Framework-agnostic design token engine for React, Vue, Angular, Svelte & vanilla JS**
 
 [![GitHub stars](https://img.shields.io/github/stars/TokiForge/tokiforge?style=social)](https://github.com/TokiForge/tokiforge/stargazers)
@@ -19,6 +21,16 @@
 <meta name="keywords" content="design tokens, theme engine, theming, CSS variables, design system, React theming, Vue theming, Angular theming, Svelte theming, runtime theming, dark mode, light mode, framework-agnostic, TypeScript, design system tools">
 
 ---
+
+## Connect an MCP client
+
+Run the CLI’s local MCP server to discover tokens, explain aliases, audit CSS, and find usages in your project. [Client setup and available tools](packages/cli/README.md#local-mcp-server).
+
+## Try the storefront
+
+From the repository root, run `pnpm install --frozen-lockfile`, then `pnpm --filter @tokiforge/core build` and `pnpm --filter @tokiforge/playground dev --open`. Open **Storefront**, choose Harbor or Orchard, and edit **color.action.primary**. Compare the checkout button in light and dark mode, read its text contrast, save a named snapshot, compare or restore an edit, and download the tokens.
+
+[Reproduce the preview with the CLI and check token compatibility](documentation/guide/token-compatibility.md).
 
 ## Features
 
