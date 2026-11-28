@@ -2,7 +2,7 @@
 
 **CLI tool for TokiForge design token management. Initialize, build, validate, analyze, and manage design tokens from the command line.**
 
-Command-line tool for TokiForge design tokens (v2.4.0).
+Command-line tool for TokiForge design tokens (v2.5.0).
 
 ## Installation
 

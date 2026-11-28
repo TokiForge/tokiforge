@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.5.0
+
+TokiForge 2.5.0 is the latest stable version.
+
 ## v2.4.0 - Runtime/Node Split, Modern CSS & Adapter Unification (2026-09-26)
 
 - **Core entries**: Documented `@tokiforge/core/runtime`, `@tokiforge/core/tools`, and `@tokiforge/core/node`; browser apps no longer rely on Node stubs. Performance guide now lists measured, CI-enforced `size-limit` budgets (theme switching 2.7 KB gzipped).

@@ -54,7 +54,7 @@ export const docsHead: HeadConfig[] = [
       name: 'TokiForge',
       applicationCategory: 'DeveloperApplication',
       operatingSystem: 'Web',
-      softwareVersion: '2.4.0',
+      softwareVersion: '2.5.0',
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
       description:
         'Framework-agnostic design token and theming engine. Runtime theme switching, CSS variables, <3KB gzipped.',

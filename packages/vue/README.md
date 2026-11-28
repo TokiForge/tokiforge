@@ -2,12 +2,12 @@
 
 **Vue 3 adapter for TokiForge design token and theming engine. Provides Vue composables and provide/inject for easy theme management in Vue applications.**
 
-Vue adapter for TokiForge theming (v2.4.0).
+Vue adapter for TokiForge theming (v2.5.0).
 
 ## Installation
 
 ```bash
-npm install @tokiforge/vue@^2.4.0 @tokiforge/core@^2.4.0
+npm install @tokiforge/vue@^2.5.0 @tokiforge/core@^2.5.0
 ```
 
 ## Usage

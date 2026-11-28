@@ -1,6 +1,6 @@
 # TokiForge Documentation
 
-This is the documentation site for TokiForge v2.4.0, built with [VitePress](https://vitepress.dev/).
+This is the documentation site for TokiForge v2.5.0, built with [VitePress](https://vitepress.dev/).
 
 ## Features in v2.4.0
 

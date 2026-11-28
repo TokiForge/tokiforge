@@ -2,6 +2,8 @@
 
 # TokiForge
 
+Latest stable version: **2.5.0**
+
 **Framework-agnostic design token engine for React, Vue, Angular, Svelte & vanilla JS**
 
 [![GitHub stars](https://img.shields.io/github/stars/TokiForge/tokiforge?style=social)](https://github.com/TokiForge/tokiforge/stargazers)
