@@ -3,7 +3,8 @@ import { ThemeRuntime } from '@tokiforge/core/runtime';
 import type { DesignTokens, ThemeConfig } from '@tokiforge/core/runtime';
 import { readTokensFromUrl } from './share-url';
 import { defaultTokens } from './default-tokens';
-import { setTokenValue, useTokenBrowser } from './use-token-browser';
+import { setTokenValue } from './token-tree';
+import { useTokenBrowser } from './use-token-browser';
 import './App.css';
 
 export { defaultTokens };

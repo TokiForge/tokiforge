@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { generateOutput } from '../panels/ExportPanel';
+import { generateOutput } from '../export-output';
 import { copyText } from '../copy-text';
 
 describe('playground exports', () => {

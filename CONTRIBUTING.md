@@ -6,7 +6,7 @@ Thank you for your interest in contributing to TokiForge (v2.4.0)! This document
 
 1. Fork the repository
 2. Clone your fork: `git clone https://github.com/your-username/TokiForge.git`
-3. Install dependencies: `npm install`
+3. From the repository root, use Node.js 22.12 or newer and pnpm 9. Run `pnpm install --frozen-lockfile` to install the workspace dependencies.
 4. Create a feature branch: `git checkout -b feat/your-feature-name`
 
 ## Development
@@ -24,16 +24,35 @@ npm run build
 ### Running Examples
 
 ```bash
-cd examples/react-example
-npm install
-npm run dev
+npm run build
+pnpm --dir examples/react-example dev
 ```
 
 ### Testing
 
-```bash
-npm test
+Run these commands from the repository root:
+
+```sh
+npm run typecheck
+npm test --workspace tokiforge-cli
+npm test --workspace @tokiforge/playground -- --run
 ```
+
+Use `npm test` to run the workspace suites. The CLI tests create isolated temporary projects. The playground tests exercise React components with the core runtime in a simulated DOM.
+
+### Try the token build workflow
+
+After building the workspace, open an empty directory for a sample project. Run the built CLI with Node, substituting the path to your checkout:
+
+```sh
+node "/path/to/tokiforge/packages/cli/dist/cli.js" init
+node "/path/to/tokiforge/packages/cli/dist/cli.js" build
+node "/path/to/tokiforge/packages/cli/dist/cli.js" build --check
+```
+
+Edit `color.primary.value` in the generated `tokens.json`, then rerun `build --check`. It reports stale outputs and exits unsuccessfully without rewriting them. Run `build` to refresh the files configured in `tokiforge.config.json`. The [CLI build tests](packages/cli/src/commands/build.test.ts) cover this sequence.
+
+For the visual editing workflow, local server setup, and guidance on adding panels and export formats, see the [playground guide](packages/playground/README.md).
 
 ## Code Style
 

@@ -2,7 +2,8 @@ import { copyText } from '../copy-text';
 import { useState } from 'react';
 import type { DesignTokens } from '@tokiforge/core/runtime';
 
-import { setTokenValue, useTokenBrowser, type FlatToken } from '../use-token-browser';
+import { setTokenValue } from '../token-tree';
+import { useTokenBrowser, type FlatToken } from '../use-token-browser';
 import './VisualEditor.css';
 
 interface Props { tokens: DesignTokens; setTokens: (t: DesignTokens) => void; toast: (m: string, t?: 'success'|'error'|'info') => void; }
