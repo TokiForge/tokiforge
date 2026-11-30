@@ -5,14 +5,14 @@ description: Complete guide to using TokiForge with Svelte. Learn how to use cre
 
 # Svelte Guide
 
-> **TokiForge v2.5.0**
+> **TokiForge v2.5.1**
 
 Complete guide to using TokiForge with Svelte.
 
 ## Installation
 
 ```bash
-npm install @tokiforge/svelte@^2.5.0 @tokiforge/core@^2.5.0
+npm install @tokiforge/svelte@^2.5.1 @tokiforge/core@^2.5.1
 ```
 
 ## Setup

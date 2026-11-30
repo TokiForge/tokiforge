@@ -1,6 +1,14 @@
+# Release v2.5.1
+
+TokiForge 2.5.1 is a patch release focused on security fixes and dependency updates.
+
+- CLI previews render imported data as text and listen on loopback.
+- Tokens Studio imports reject unsafe object paths. Playground previews apply validated share data through CSS declarations.
+- Astro validates static CSS filenames before writing. The docs build supports explicit TypeScript imports in the VitePress config.
+
 # Release v2.5.0
 
-TokiForge 2.5.0 is the latest stable version.
+Added token inspection, native exports, and storefront previews.
 
 # Release v2.4.0 - Runtime/Node Split, Modern CSS & Adapter Unification (2026-09-26)
 

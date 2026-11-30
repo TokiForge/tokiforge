@@ -1,6 +1,6 @@
 {
   "name": "@tokiforge/core",
-  "version": "2.5.0",
+  "version": "2.5.1",
   "description": "Core design token and theming engine for TokiForge. Framework-agnostic runtime theme switching, CSS variables, token parsing, validation, and export. Supports React, Vue, Angular, Svelte, and more.",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -68,14 +68,14 @@
     "access": "public"
   },
   "devDependencies": {
-    "@vitest/ui": "^4.1.5",
-    "fake-indexeddb": "^6.2.5",
+    "@vitest/ui": "^4.1.12",
+    "fake-indexeddb": "^6.2.8",
     "jsdom": "^29.1.1",
-    "tsup": "^8.0.0",
+    "tsup": "^8.5.1",
     "typescript": "^6.0.3",
-    "vitest": "^4.1.5"
+    "vitest": "^4.1.12"
   },
   "dependencies": {
-    "yaml": "^2.3.4"
+    "yaml": "^2.9.1"
   }
 }

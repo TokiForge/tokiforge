@@ -8,8 +8,16 @@
   "engines": {
     "vscode": "^1.85.0"
   },
-  "categories": ["Other", "Linters"],
-  "keywords": ["design tokens", "tokiforge", "theming", "css variables"],
+  "categories": [
+    "Other",
+    "Linters"
+  ],
+  "keywords": [
+    "design tokens",
+    "tokiforge",
+    "theming",
+    "css variables"
+  ],
   "activationEvents": [
     "onLanguage:json",
     "onLanguage:jsonc",
@@ -57,8 +65,8 @@
     "lint": "echo skip"
   },
   "devDependencies": {
-    "@types/node": "^20.10.0",
-    "@types/vscode": "^1.85.0",
+    "@types/node": "^20.19.43",
+    "@types/vscode": "^1.146.0",
     "typescript": "^6.0.3"
   },
   "dependencies": {

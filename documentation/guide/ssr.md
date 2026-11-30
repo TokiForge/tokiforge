@@ -107,11 +107,11 @@ const script = SSRUtils.generateHydrationScript(
 
 All-in-one helper for SSR. Options (v2.4.0):
 
-- `theme` – Theme name to render
-- `cookieName` – Cookie name for theme persistence (default: `'tokiforge-theme'`)
-- `cookieMaxAge` – Max age in seconds for the theme cookie (optional)
-- `includeHydrationScript` – Include script to apply theme before hydration
-- `minify` – Minify output CSS/script
+- `theme` â€“ Theme name to render
+- `cookieName` â€“ Cookie name for theme persistence (default: `'tokiforge-theme'`)
+- `cookieMaxAge` â€“ Max age in seconds for the theme cookie (optional)
+- `includeHydrationScript` â€“ Include script to apply theme before hydration
+- `minify` â€“ Minify output CSS/script
 
 ```typescript
 const { style, script } = SSRUtils.generateSSRHead(themeConfig, {

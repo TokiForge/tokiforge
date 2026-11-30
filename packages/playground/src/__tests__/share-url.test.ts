@@ -30,6 +30,16 @@ describe('share-url', () => {
     expect(readTokensFromUrl(legacy)).toEqual(asciiTokens);
   });
 
+  it('rejects values that are unsafe in a shared stylesheet', () => {
+    const unsafe = { color: { primary: { value: 'red;', type: 'color' as const } } };
+    expect(readTokensFromUrl(new URL(buildShareUrl(unsafe)).search)).toBeNull();
+  });
+
+  it('keeps ordinary punctuation in descriptions', () => {
+    const described = { color: { primary: { value: '#111', description: 'primary; see {palette}' } } };
+    expect(readTokensFromUrl(new URL(buildShareUrl(described)).search)).toEqual(described);
+  });
+
   it('returns null when the param is absent or malformed', () => {
     expect(readTokensFromUrl('')).toBeNull();
     expect(readTokensFromUrl('?tokens=%%%garbage')).toBeNull();

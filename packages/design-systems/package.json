@@ -1,6 +1,6 @@
 {
   "name": "@tokiforge/design-systems",
-  "version": "2.5.0",
+  "version": "2.5.1",
   "description": "Design system integration tools for TokiForge (Zeroheight, InVision DSM)",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -37,11 +37,11 @@
     "access": "public"
   },
   "devDependencies": {
-    "tsup": "^8.0.0",
+    "tsup": "^8.5.1",
     "typescript": "^6.0.3"
   },
   "dependencies": {
     "@tokiforge/core": "workspace:*",
-    "axios": "^1.6.2"
+    "axios": "^1.21.1"
   }
 }

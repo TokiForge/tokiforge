@@ -1,11 +1,11 @@
 # @tokiforge/emotion
 
-Emotion CSS-in-JS adapter for TokiForge theming system (v2.5.0). Uses shared `ThemeController`.
+Emotion CSS-in-JS adapter for TokiForge theming system (v2.5.1). Uses shared `ThemeController`.
 
 ## Installation
 
 ```bash
-npm install @tokiforge/emotion@^2.5.0 @tokiforge/core@^2.5.0 @emotion/styled
+npm install @tokiforge/emotion@^2.5.1 @tokiforge/core@^2.5.1 @emotion/styled
 ```
 
 ## Usage

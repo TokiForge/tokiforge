@@ -5,9 +5,21 @@ All notable changes to TokiForge will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 2.5.1
+
+### Security
+
+- Render CLI preview data through safe DOM APIs and bind the preview server to loopback.
+- Validate Tokens Studio import paths and playground share data before applying it.
+- Keep Astro static CSS output inside the configured directory and update vulnerable dependencies.
+
+### Fixed
+
+- Use explicit extensions for local VitePress configuration imports and normalize the SSR guide to UTF-8.
+
 ## 2.5.0
 
-TokiForge 2.5.0 is the latest stable version.
+- Added token inspection, native exports, and storefront previews.
 
 ## [2.4.0] - 2026-09-26 (Runtime/Node Split, Modern CSS Export & Adapter Unification)
 

@@ -10,21 +10,21 @@
     "start": "remix-serve ./build/server/index.js"
   },
   "dependencies": {
-    "@remix-run/node": "^2.8.0",
-    "@remix-run/react": "^2.8.0",
-    "@remix-run/serve": "^2.8.0",
+    "@remix-run/node": "^2.17.5",
+    "@remix-run/react": "^2.17.5",
+    "@remix-run/serve": "^2.17.5",
     "@tokiforge/core": "workspace:*",
     "@tokiforge/react": "workspace:*",
-    "isbot": "^4.0.0",
-    "react": "^19.2.5",
-    "react-dom": "^19.2.5"
+    "isbot": "^4.4.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@remix-run/dev": "^2.8.0",
-    "@types/react": "^19.2.14",
-    "@types/react-dom": "^19.2.3",
+    "@remix-run/dev": "^2.17.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "typescript": "^6.0.3",
-    "vite": "^8.0.10"
+    "vite": "^6.4.6"
   },
   "engines": {
     "node": ">=18.0.0"

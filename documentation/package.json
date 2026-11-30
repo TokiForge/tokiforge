@@ -1,6 +1,6 @@
 {
   "name": "tokiforge-docs",
-  "version": "2.5.0",
+  "version": "2.5.1",
   "description": "TokiForge Documentation Site",
   "private": true,
   "type": "module",
@@ -30,12 +30,12 @@
     "url": "https://github.com/TokiForge/tokiforge/issues"
   },
   "dependencies": {
-    "@tokiforge/core": "workspace:^2.5.0",
-    "@tokiforge/vue": "workspace:^2.5.0",
-    "@vueuse/core": "^14.3.0",
-    "vue": "^3.5.33"
+    "@tokiforge/core": "workspace:^2.5.1",
+    "@tokiforge/vue": "workspace:^2.5.1",
+    "@vueuse/core": "^14.4.0",
+    "vue": "^3.5.46"
   },
   "devDependencies": {
-    "vitepress": "^1.6.4"
+    "vitepress": "2.0.0-alpha.21"
   }
 }

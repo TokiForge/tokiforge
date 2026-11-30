@@ -1,8 +1,13 @@
 # Changelog
 
+## 2.5.1
+
+- Updated documentation and install examples to 2.5.1.
+- Added explicit TypeScript imports for VitePress configuration and corrected the SSR guide encoding.
+
 ## 2.5.0
 
-TokiForge 2.5.0 is the latest stable version.
+- Documented token inspection, native exports, and storefront previews.
 
 ## v2.4.0 - Runtime/Node Split, Modern CSS & Adapter Unification (2026-09-26)
 

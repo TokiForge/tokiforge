@@ -1,6 +1,6 @@
 {
   "name": "@tokiforge/storybook",
-  "version": "2.5.0",
+  "version": "2.5.1",
   "description": "Storybook addon for TokiForge design tokens",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -45,17 +45,19 @@
     "react": "^18.0.0 || ^19.0.0"
   },
   "dependencies": {
-    "@tokiforge/core": "workspace:^2.5.0"
+    "@tokiforge/core": "workspace:^2.5.1"
   },
   "devDependencies": {
-    "@testing-library/react": "^16.3.0",
-    "@types/node": "^20.10.0",
-    "@types/react": "^19.2.14",
-    "@vitest/ui": "^4.1.5",
+    "@storybook/components": "8.6.19",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^20.19.43",
+    "@types/react": "^19.3.3",
+    "@vitest/ui": "^4.1.12",
     "jsdom": "^26.1.0",
-    "tsup": "^8.0.0",
+    "storybook": "8.6.19",
+    "tsup": "^8.5.1",
     "typescript": "^6.0.3",
-    "vitest": "^4.1.5"
+    "vitest": "^4.1.12"
   },
   "author": "TokiForge Community",
   "license": "AGPL-3.0"

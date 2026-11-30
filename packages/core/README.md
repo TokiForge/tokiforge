@@ -2,12 +2,12 @@
 
 **Framework-agnostic design token and theming engine. Runtime theme switching, CSS variables, token parsing, validation, and export. Supports React, Vue, Angular, Svelte, Next.js, Remix, and more.**
 
-Core design token engine for TokiForge v2.5.0.
+Core design token engine for TokiForge v2.5.1.
 
 ## Installation
 
 ```bash
-npm install @tokiforge/core@^2.5.0
+npm install @tokiforge/core@^2.5.1
 ```
 
 ## Usage

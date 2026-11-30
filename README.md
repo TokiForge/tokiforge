@@ -2,7 +2,7 @@
 
 # TokiForge
 
-Latest stable version: **2.5.0**
+Latest stable version: **2.5.1**
 
 **Framework-agnostic design token engine for React, Vue, Angular, Svelte & vanilla JS**
 

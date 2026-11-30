@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo, lazy, Suspense, type ReactNode } from 'react';
-import { ThemeRuntime } from '@tokiforge/core/runtime';
-import type { DesignTokens, ThemeConfig } from '@tokiforge/core/runtime';
+import { TokenExporter } from '@tokiforge/core/runtime';
+import type { DesignTokens } from '@tokiforge/core/runtime';
 import { readTokensFromUrl } from './share-url';
 import { defaultTokens } from './default-tokens';
 import { setTokenValue } from './token-tree';
@@ -388,12 +388,22 @@ export default function App() {
   }, [theme]);
 
   useEffect(() => {
-    const cfg: ThemeConfig = { themes: [{ name: 'current', tokens }], defaultTheme: 'current' };
-    const r = new ThemeRuntime(cfg);
-    r.init();
-    return () => {
-      r.destroy();
-    };
+    const style = document.createElement('style');
+    style.id = 'tokiforge-theme';
+    style.setAttribute('data-tokiforge-runtime', '');
+    style.textContent = ':root {}';
+    document.head.appendChild(style);
+
+    const rule = style.sheet?.cssRules[0] as CSSStyleRule | undefined;
+    if (rule) {
+      for (const [name, value] of Object.entries(TokenExporter.flattenTokens(tokens))) {
+        rule.style.setProperty('--' + name, value);
+      }
+    }
+    window.dispatchEvent(new CustomEvent('tokiforge:theme-change', {
+      detail: { theme: 'current', tokens },
+    }));
+    return () => style.remove();
   }, [tokens]);
 
   useEffect(() => {
