@@ -284,7 +284,7 @@ export class TokensStudioAPI {
             }
           } else {
             // Nested object
-            if (!localObj[key]) {
+            if (!Object.prototype.hasOwnProperty.call(localObj, key) || !localObj[key] || typeof localObj[key] !== 'object') {
               localObj[key] = {};
             }
             mergeRecursive(localObj[key], remoteValue, currentPath);
@@ -325,12 +325,8 @@ export class TokensStudioAPI {
           // It's a token
           const tokenType = (value as any).type;
           const category = this.tokenTypeToCategory(tokenType || 'string');
-          if (!designTokens[category]) {
-            designTokens[category] = {};
-          }
-
           const tokenKey = prefix ? `${prefix}.${key}` : key;
-          this.setNestedValue(designTokens, `${category}.${tokenKey}`, value);
+          this.setTokenByPath(designTokens, `${category}.${tokenKey}`, value);
         } else if (value && typeof value === 'object' && !Array.isArray(value)) {
           // Nested tokens
           const newPrefix = prefix ? `${prefix}.${key}` : key;
@@ -411,7 +407,7 @@ export class TokensStudioAPI {
       'boolean': 'other',
     };
 
-    return typeMap[type] || 'other';
+    return Object.prototype.hasOwnProperty.call(typeMap, type) ? typeMap[type] : 'other';
   }
 
   /**
@@ -446,7 +442,7 @@ export class TokensStudioAPI {
     let current = tokens;
 
     for (const part of parts) {
-      if (current && typeof current === 'object' && part in current) {
+      if (current && typeof current === 'object' && Object.prototype.hasOwnProperty.call(current, part)) {
         current = current[part];
       } else {
         return undefined;
@@ -461,29 +457,14 @@ export class TokensStudioAPI {
    */
   private setTokenByPath(tokens: any, path: string, value: any): void {
     const parts = path.split('.');
+    if (parts.some((part) => !part || part === '__proto__' || part === 'constructor' || part === 'prototype')) {
+      throw new Error('Invalid Tokens Studio token path: ' + path);
+    }
     let current = tokens;
 
     for (let i = 0; i < parts.length - 1; i++) {
       const part = parts[i];
-      if (!current[part] || typeof current[part] !== 'object') {
-        current[part] = {};
-      }
-      current = current[part];
-    }
-
-    current[parts[parts.length - 1]] = value;
-  }
-
-  /**
-   * Set nested value
-   */
-  private setNestedValue(obj: any, path: string, value: any): void {
-    const parts = path.split('.');
-    let current = obj;
-
-    for (let i = 0; i < parts.length - 1; i++) {
-      const part = parts[i];
-      if (!current[part] || typeof current[part] !== 'object') {
+      if (!Object.prototype.hasOwnProperty.call(current, part) || !current[part] || typeof current[part] !== 'object') {
         current[part] = {};
       }
       current = current[part];

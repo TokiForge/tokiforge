@@ -6,6 +6,7 @@ import type { DesignTokens } from '@tokiforge/core/node';
 import chokidar from 'chokidar';
 
 const PORT = 3000;
+const HOST = '127.0.0.1';
 
 export async function devCommand(projectPath: string = process.cwd()): Promise<void> {
   const configPath = path.join(projectPath, 'tokiforge.config.json');
@@ -25,7 +26,7 @@ export async function devCommand(projectPath: string = process.cwd()): Promise<v
 
   const generateHTML = (tokens: DesignTokens) => {
     const themes = config.themes || [{ name: 'default', tokens }];
-    const themeOptions = themes.map((t: { name: string; tokens?: DesignTokens }) => `<option value="${t.name}">${t.name}</option>`).join('');
+    const themeData = JSON.stringify(themes).replace(/</g, '\\u003c');
 
     return `<!DOCTYPE html>
 <html lang="en">
@@ -87,66 +88,76 @@ export async function devCommand(projectPath: string = process.cwd()): Promise<v
 <body>
   <div class="controls">
     <label for="theme-select">Theme: </label>
-    <select id="theme-select">${themeOptions}</select>
+    <select id="theme-select"></select>
   </div>
   <div class="preview" id="preview"></div>
+  <script id="theme-data" type="application/json">${themeData}</script>
   <script>
-    const tokens = ${JSON.stringify(tokens, null, 2)};
-    const themes = ${JSON.stringify(themes, null, 2)};
-    
-    function renderPreview(themeName) {
-      const theme = themes.find(t => t.name === themeName) || themes[0];
-      const root = document.documentElement;
-      const preview = document.getElementById('preview');
-      
-      function applyTokens(obj, prefix = '') {
-        for (const key in obj) {
-          const value = obj[key];
-          if (value && typeof value === 'object' && value.value !== undefined) {
-            const cssVar = '--hf-' + (prefix ? prefix + '-' : '') + key.toLowerCase();
-            root.style.setProperty(cssVar, value.value);
-          } else if (value && typeof value === 'object') {
-            applyTokens(value, prefix ? prefix + '-' + key : key);
-          }
-        }
-      }
-      
-      applyTokens(theme.tokens);
-      
-      function renderColors(obj, prefix = '') {
-        let html = '';
-        for (const key in obj) {
-          const value = obj[key];
-          if (value && typeof value === 'object' && value.value !== undefined && value.type === 'color') {
-            const fullKey = prefix ? prefix + '.' + key : key;
-            html += \`
-              <div class="card">
-                <div class="color-swatch" style="background: \${value.value}"></div>
-                <div class="token-name">\${fullKey}</div>
-                <div class="token-value">\${value.value}</div>
-              </div>
-            \`;
-          } else if (value && typeof value === 'object') {
-            html += renderColors(value, prefix ? prefix + '.' + key : key);
-          }
-        }
-        return html;
-      }
-      
-      preview.innerHTML = renderColors(theme.tokens);
+    const themes = JSON.parse(document.getElementById('theme-data').textContent);
+    const select = document.getElementById('theme-select');
+    const preview = document.getElementById('preview');
+    const styles = document.documentElement.style;
+    const appliedProperties = new Set();
+
+    for (const [index, theme] of themes.entries()) {
+      const option = document.createElement('option');
+      option.value = String(index);
+      option.textContent = theme.name;
+      select.append(option);
     }
-    
-    document.getElementById('theme-select').addEventListener('change', (e) => {
-      renderPreview(e.target.value);
-    });
-    
-    renderPreview('${themes[0]?.name || 'default'}');
+
+    function renderPreview(theme) {
+      for (const property of appliedProperties) styles.removeProperty(property);
+      appliedProperties.clear();
+      preview.replaceChildren();
+
+      function renderTokens(tokens, path = []) {
+        for (const [key, token] of Object.entries(tokens)) {
+          if (!token || typeof token !== 'object') continue;
+          const nextPath = [...path, key];
+          if (!Object.hasOwn(token, 'value')) {
+            renderTokens(token, nextPath);
+            continue;
+          }
+
+          if (typeof token.value !== 'string' && typeof token.value !== 'number') continue;
+          const property = '--hf-' + nextPath.join('-').toLowerCase().replace(/[^a-z0-9-]/g, '-');
+          styles.setProperty(property, token.value);
+          appliedProperties.add(property);
+
+          if (token.type !== 'color') continue;
+          const card = document.createElement('div');
+          card.className = 'card';
+          const swatch = document.createElement('div');
+          swatch.className = 'color-swatch';
+          swatch.style.backgroundColor = token.value;
+          const name = document.createElement('div');
+          name.className = 'token-name';
+          name.textContent = nextPath.join('.');
+          const value = document.createElement('div');
+          value.className = 'token-value';
+          value.textContent = token.value;
+          card.append(swatch, name, value);
+          preview.append(card);
+        }
+      }
+
+      if (theme?.tokens) renderTokens(theme.tokens);
+    }
+
+    select.addEventListener('change', () => renderPreview(themes[Number(select.value)]));
+    renderPreview(themes[0]);
   </script>
 </body>
 </html>`;
   };
 
   const server = createServer((req, res) => {
+    if (req.headers.host !== HOST + ':' + PORT && req.headers.host !== 'localhost:' + PORT) {
+      res.writeHead(403);
+      res.end('Forbidden');
+      return;
+    }
     if (req.url === '/') {
       res.writeHead(200, { 'Content-Type': 'text/html' });
       res.end(generateHTML(TokenParser.parse(inputPath)));
@@ -156,8 +167,8 @@ export async function devCommand(projectPath: string = process.cwd()): Promise<v
     }
   });
 
-  server.listen(PORT, () => {
-    console.log(`\nTokiForge Dev Server running at http://localhost:${PORT}`);
+  server.listen(PORT, HOST, () => {
+    console.log(`\nTokiForge Dev Server running at http://${HOST}:${PORT}`);
     console.log('Watching for token changes...\n');
   });
 

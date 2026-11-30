@@ -82,6 +82,17 @@ describe('Astro Integration', () => {
       expect(combined).toContain('[data-theme="dark"]');
     });
 
+    it.each(['nested/name', 'themes', 'CON'])('rejects unsafe filenames before writing (%s)', (name) => {
+      const integration = tokiforge({
+        config: { ...testConfig, themes: [testConfig.themes[0], { name, tokens: {} }] },
+        generateStaticCSS: true,
+      });
+      expect(() => integration.hooks['astro:config:done']!({
+        config: { root: pathToFileURL(tmpDir + path.sep) },
+      } as never)).toThrow('Invalid or duplicate static CSS theme name');
+      expect(fs.existsSync(path.join(tmpDir, 'public/tokiforge'))).toBe(false);
+    });
+
     it('skips writing when generateStaticCSS is false', () => {
       const integration = tokiforge({ config: testConfig, generateStaticCSS: false });
       integration.hooks['astro:config:done']!({

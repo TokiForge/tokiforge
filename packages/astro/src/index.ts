@@ -68,19 +68,43 @@ export default function tokiforge(options: TokiForgeOptions): AstroIntegration {
         if (!options.generateStaticCSS) return;
 
         const outDir = path.resolve(resolveProjectRoot(config.root), cssOutputDir);
-        fs.mkdirSync(outDir, { recursive: true });
-
-        const blocks: string[] = [];
+        const files = new Map<string, string>();
+        const filenames = new Set<string>();
         for (const theme of options.config.themes) {
-          const css = TokenExporter.exportCSS(theme.tokens as DesignTokens, {
-            selector: `[data-theme="${theme.name}"]`,
+          const name = theme.name;
+          const filename = name + '.css';
+          const normalized = filename.normalize('NFC').toLowerCase();
+          const stem = name.split('.')[0].trimEnd();
+          if (
+            !/^[\p{L}\p{M}\p{N}_ .-]+$/u.test(name) ||
+            name !== name.trim() ||
+            /^\.+$/.test(name) ||
+            /^(?:con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³])$/i.test(stem) ||
+            normalized === 'themes.css' ||
+            filenames.has(normalized)
+          ) {
+            throw new Error('Invalid or duplicate static CSS theme name: ' + name);
+          }
+          filenames.add(normalized);
+          files.set(filename, TokenExporter.exportCSS(theme.tokens as DesignTokens, {
+            selector: '[data-theme="' + name + '"]',
             prefix,
-          });
-          fs.writeFileSync(path.join(outDir, `${theme.name}.css`), css, 'utf-8');
-          blocks.push(css);
+          }));
         }
+        files.set('themes.css', [...files.values()].join('\n\n'));
 
-        fs.writeFileSync(path.join(outDir, 'themes.css'), blocks.join('\n\n'), 'utf-8');
+        fs.mkdirSync(outDir, { recursive: true });
+        const stagingDir = fs.mkdtempSync(path.join(outDir, '.tokiforge-css-'));
+        try {
+          for (const [filename, css] of files) {
+            fs.writeFileSync(path.join(stagingDir, filename), css, { encoding: 'utf-8', flag: 'wx' });
+          }
+          for (const filename of files.keys()) {
+            fs.renameSync(path.join(stagingDir, filename), path.join(outDir, filename));
+          }
+        } finally {
+          fs.rmSync(stagingDir, { recursive: true, force: true });
+        }
       },
     },
   };

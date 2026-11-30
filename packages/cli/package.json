@@ -1,6 +1,6 @@
 {
   "name": "tokiforge-cli",
-  "version": "2.5.0",
+  "version": "2.5.1",
   "description": "CLI tool for TokiForge design tokens",
   "type": "module",
   "bin": {
@@ -46,22 +46,22 @@
     "access": "public"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1",
-    "@tokiforge/core": "workspace:^2.5.0",
-    "@tokiforge/figma": "workspace:^2.5.0",
-    "@tokiforge/tailwind": "workspace:^2.5.0",
-    "chalk": "^5.3.0",
-    "chokidar": "^3.5.3",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@tokiforge/core": "workspace:^2.5.1",
+    "@tokiforge/figma": "workspace:^2.5.1",
+    "@tokiforge/tailwind": "workspace:^2.5.1",
+    "chalk": "^5.6.2",
+    "chokidar": "^3.6.0",
     "commander": "^11.1.0",
-    "inquirer": "^9.2.12",
-    "postcss": "^8.5.13",
+    "inquirer": "^9.3.8",
+    "postcss": "^8.5.34",
     "postcss-value-parser": "^4.2.0",
-    "zod": "^4.4.2"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@types/node": "^20.10.0",
-    "tsup": "^8.0.0",
+    "@types/node": "^20.19.43",
+    "tsup": "^8.5.1",
     "typescript": "^6.0.3",
-    "vitest": "^4.1.5"
+    "vitest": "^4.1.12"
   }
 }

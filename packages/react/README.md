@@ -2,12 +2,12 @@
 
 **React adapter for TokiForge design token and theming engine. Provides React hooks and context providers for easy theme management in React applications.**
 
-React adapter for TokiForge theming (v2.5.0).
+React adapter for TokiForge theming (v2.5.1).
 
 ## Installation
 
 ```bash
-npm install @tokiforge/react@^2.5.0 @tokiforge/core@^2.5.0
+npm install @tokiforge/react@^2.5.1 @tokiforge/core@^2.5.1
 ```
 
 ## Usage

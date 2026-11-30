@@ -1,6 +1,6 @@
 # Contributing to TokiForge
 
-Thank you for your interest in contributing to TokiForge (v2.5.0)! This document provides guidelines and instructions for contributing.
+Thank you for your interest in contributing to TokiForge (v2.5.1)! This document provides guidelines and instructions for contributing.
 
 ## Getting Started
 

@@ -2,8 +2,8 @@ import { defineConfig } from 'vitepress';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { docsHead } from './head';
-import { docsNav, docsSidebar } from './nav';
+import { docsHead } from './head.ts';
+import { docsNav, docsSidebar } from './nav.ts';
 
 const __dirname = fileURLToPath(new URL('.', import.meta.url));
 const coreRoot = resolve(__dirname, '../../packages/core');

@@ -2,12 +2,12 @@
 
 **Angular adapter for TokiForge design token and theming engine. Provides Angular service with Signals for easy theme management in Angular applications. Supports Angular 17+ and SSR.**
 
-Angular adapter for TokiForge theming engine (v2.5.0).
+Angular adapter for TokiForge theming engine (v2.5.1).
 
 ## Installation
 
 ```bash
-npm install @tokiforge/angular@^2.5.0 @tokiforge/core@^2.5.0
+npm install @tokiforge/angular@^2.5.1 @tokiforge/core@^2.5.1
 ```
 
 ## Requirements

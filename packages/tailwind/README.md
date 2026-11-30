@@ -2,12 +2,12 @@
 
 **Tailwind CSS integration for TokiForge design tokens. Generate Tailwind configuration from design tokens and keep your design system in sync.**
 
-Tailwind CSS integration for TokiForge design tokens (v2.5.0). Supports Tailwind CSS **v3 and v4** (`peerDependency: ^3 || ^4`).
+Tailwind CSS integration for TokiForge design tokens (v2.5.1). Supports Tailwind CSS **v3 and v4** (`peerDependency: ^3 || ^4`).
 
 ## Installation
 
 ```bash
-npm install @tokiforge/tailwind@^2.5.0 @tokiforge/core@^2.5.0 tailwindcss
+npm install @tokiforge/tailwind@^2.5.1 @tokiforge/core@^2.5.1 tailwindcss
 ```
 
 ## Usage

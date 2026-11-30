@@ -1,6 +1,6 @@
 {
     "name": "@tokiforge/solid",
-    "version": "2.5.0",
+    "version": "2.5.1",
     "description": "Solid.js adapter for TokiForge theming",
     "type": "module",
     "main": "./dist/index.cjs",
@@ -28,19 +28,19 @@
     ],
     "sideEffects": false,
     "peerDependencies": {
-        "@tokiforge/core": "workspace:^2.5.0",
+        "@tokiforge/core": "workspace:^2.5.1",
         "solid-js": ">=1.8.0"
     },
     "devDependencies": {
-        "@vitest/ui": "^4.1.5",
+        "@vitest/ui": "^4.1.12",
         "jsdom": "^26.1.0",
-        "solid-js": "^1.8.0",
-        "tsup": "^8.0.0",
+        "solid-js": "^1.9.20",
+        "tsup": "^8.5.1",
         "typescript": "^6.0.3",
-        "vitest": "^4.1.5"
+        "vitest": "^4.1.12"
     },
     "dependencies": {
-        "@tokiforge/core": "workspace:^2.5.0"
+        "@tokiforge/core": "workspace:^2.5.1"
     },
     "keywords": [
         "solid",

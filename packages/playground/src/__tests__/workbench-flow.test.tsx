@@ -16,11 +16,15 @@ it('opens shared tokens, applies an edit to the live theme, and exports the edit
 
   const input = screen.getByRole('textbox', { name: 'color.primary' });
   expect((input as HTMLInputElement).value).toBe(primary.value);
-  const css = () => document.getElementById('tokiforge-theme')?.textContent;
+  const primaryColor = () => {
+    const style = document.querySelector<HTMLStyleElement>('#tokiforge-theme');
+    const rule = style?.sheet?.cssRules[0] as CSSStyleRule | undefined;
+    return rule?.style.getPropertyValue('--hf-color-primary');
+  };
   fireEvent.change(input, { target: { value: '#abcdef' } });
-  expect(css()).toContain(primary.value);
+  expect(primaryColor()).toBe(primary.value);
   fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
-  expect(css()).toContain('--hf-color-primary: #abcdef');
+  expect(primaryColor()).toBe('#abcdef');
 
   const navigation = screen.getByRole('navigation', { name: 'Primary' });
   fireEvent.click(within(navigation).getByRole('button', { name: 'Export' }));

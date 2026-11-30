@@ -1,6 +1,6 @@
 {
   "name": "@tokiforge/svelte",
-  "version": "2.5.0",
+  "version": "2.5.1",
   "description": "Svelte adapter for TokiForge theming",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -31,19 +31,19 @@
   ],
   "sideEffects": false,
   "peerDependencies": {
-    "@tokiforge/core": "workspace:^2.5.0",
+    "@tokiforge/core": "workspace:^2.5.1",
     "svelte": ">=3.0.0"
   },
   "devDependencies": {
-    "@types/node": "^20.10.0",
-    "@vitest/ui": "^4.1.5",
-    "svelte": "^5.55.5",
-    "tsup": "^8.0.0",
+    "@types/node": "^20.19.43",
+    "@vitest/ui": "^4.1.12",
+    "svelte": "^5.59.2",
+    "tsup": "^8.5.1",
     "typescript": "^6.0.3",
-    "vitest": "^4.1.5"
+    "vitest": "^4.1.12"
   },
   "dependencies": {
-    "@tokiforge/core": "workspace:^2.5.0"
+    "@tokiforge/core": "workspace:^2.5.1"
   },
   "keywords": [
     "svelte",

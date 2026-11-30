@@ -2,12 +2,12 @@
 
 **Svelte adapter for TokiForge design token and theming engine. Provides Svelte stores and reactive utilities for easy theme management in Svelte applications.**
 
-Svelte adapter for TokiForge theming (v2.5.0).
+Svelte adapter for TokiForge theming (v2.5.1).
 
 ## Installation
 
 ```bash
-npm install @tokiforge/svelte@^2.5.0 @tokiforge/core@^2.5.0
+npm install @tokiforge/svelte@^2.5.1 @tokiforge/core@^2.5.1
 ```
 
 ## Usage

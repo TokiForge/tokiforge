@@ -2,7 +2,7 @@
 
 This is a complete example demonstrating how to use TokiForge with Vue 3.
 
-> **TokiForge v2.5.0** | **Vue 3+**
+> **TokiForge v2.5.1** | **Vue 3+**
 
 ## Setup
 

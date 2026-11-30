@@ -1,6 +1,6 @@
 {
   "name": "@tokiforge/design-tools",
-  "version": "2.5.0",
+  "version": "2.5.1",
   "description": "Design tool integrations for TokiForge (Sketch, Adobe XD)",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -56,13 +56,13 @@
     "access": "public"
   },
   "devDependencies": {
-    "@types/node": "^20.10.0",
+    "@types/node": "^20.19.43",
     "jsdom": "^29.1.1",
-    "tsup": "^8.0.0",
+    "tsup": "^8.5.1",
     "typescript": "^6.0.3",
-    "vitest": "^4.1.5"
+    "vitest": "^4.1.12"
   },
   "dependencies": {
-    "@tokiforge/core": "workspace:^2.5.0"
+    "@tokiforge/core": "workspace:^2.5.1"
   }
 }

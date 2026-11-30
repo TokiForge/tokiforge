@@ -18,14 +18,14 @@ TokiForge is a modern design token and theming engine that lets you:
 
 ## Installation
 
-> **Version:** TokiForge v2.5.0
+> **Version:** TokiForge v2.5.1
 
 > **What's new in v2.4.0:** `@tokiforge/core/runtime` (2.7 KB gzipped theme switching), `@tokiforge/core/tools`, and `@tokiforge/core/node` entry points with `size-limit` budgets enforced in CI; modern CSS export (`color-mix()`, `@layer`, `@container`); Vue/Angular/Emotion/styled-components on shared `ThemeController`; React/Next/Remix `watchSystemTheme` + `storageKey`; Next/Remix re-export `SSRUtils`; CLI emits responsive/state CSS; Storybook `register`; Tailwind peer `^3 || ^4`. See the [project CHANGELOG](https://github.com/TokiForge/tokiforge/blob/main/CHANGELOG.md) for full details.
 
 ### Core Package
 
 ```bash
-npm install @tokiforge/core@^2.5.0
+npm install @tokiforge/core@^2.5.1
 ```
 
 ### Framework Adapters
@@ -34,24 +34,24 @@ Choose your framework:
 
 ```bash
 # React
-npm install @tokiforge/react@^2.5.0
+npm install @tokiforge/react@^2.5.1
 
 # Vue
-npm install @tokiforge/vue@^2.5.0
+npm install @tokiforge/vue@^2.5.1
 
 # Angular
-npm install @tokiforge/angular@^2.5.0
+npm install @tokiforge/angular@^2.5.1
 
 # Svelte
-npm install @tokiforge/svelte@^2.5.0
+npm install @tokiforge/svelte@^2.5.1
 ```
 
 ### CLI Tool
 
 ```bash
-npm install -g tokiforge-cli@^2.5.0
+npm install -g tokiforge-cli@^2.5.1
 # or
-npx tokiforge-cli@^2.5.0 init
+npx tokiforge-cli@^2.5.1 init
 ```
 
 ## Quick Example

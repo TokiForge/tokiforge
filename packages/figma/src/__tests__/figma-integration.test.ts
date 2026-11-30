@@ -1,4 +1,5 @@
-import { describe, it, expect } from 'vitest';
+import axios from 'axios';
+import { describe, it, expect, vi } from 'vitest';
 import { FigmaSync, type FigmaConfig } from '../figma-sync-enhanced';
 import { TokensStudioAPI, type TokensStudioConfig } from '../tokens-studio-api';
 import { ConflictResolver, detectConflictType, calculateSeverity, ConflictType, type Conflict } from '../conflict-resolver';
@@ -48,6 +49,22 @@ describe('Enhanced Figma Integration - Phase 2.3', () => {
     it('should convert TokensStudio format to DesignTokens', () => {
       const api = new TokensStudioAPI(mockConfig);
       expect(typeof api.bidirectionalSync).toBe('function');
+    });
+
+    it('rejects reserved token names during import', async () => {
+      const client = axios.create({
+        adapter: async (config) => ({
+          data: { constructor: { value: '#123456', type: 'color' } },
+          status: 200, statusText: 'OK', headers: {}, config,
+        }),
+      });
+      const create = vi.spyOn(axios, 'create').mockReturnValue(client);
+      try {
+        const api = new TokensStudioAPI(mockConfig);
+        await expect(api.fetchTokens()).rejects.toThrow('Invalid Tokens Studio token path');
+      } finally {
+        create.mockRestore();
+      }
     });
 
     it('should support multiple sync strategies', () => {

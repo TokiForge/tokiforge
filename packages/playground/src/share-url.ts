@@ -12,35 +12,47 @@ function encodeBase64(text: string): string {
   return btoa(binary);
 }
 
-function decodeBase64(base64: string): string {
-  const binary = atob(base64);
-  const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
-  return new TextDecoder().decode(bytes);
-}
-
 /** Build a shareable playground URL carrying the current tokens. */
 export function buildShareUrl(tokens: DesignTokens): string {
   const encoded = encodeBase64(JSON.stringify(tokens));
   return `${window.location.origin}${window.location.pathname}?${PARAM}=${encodeURIComponent(encoded)}`;
 }
 
-/**
- * Read tokens from a share URL (?tokens=...). Returns null when the param is
- * absent or malformed. Also accepts legacy links produced with plain btoa.
- */
+// Shared values are previewed and can be exported as stylesheet declarations.
+const unsafeCssValue = /[;{}\\]|\/\*|\b(?:url|src|image|(?:-webkit-)?image-set)\s*\(/i;
+
+function isTokenData(value: unknown, depth = 0, cssValue = false): boolean {
+  if (depth > 64) return false;
+  if (typeof value === 'string') return !cssValue || !unsafeCssValue.test(value);
+  if (typeof value === 'number') return Number.isFinite(value);
+  if (typeof value === 'boolean' || value === null) return true;
+  if (!value || typeof value !== 'object') return false;
+  return Object.entries(value).every(([key, child]) =>
+    !['__proto__', 'constructor', 'prototype'].includes(key) &&
+    !(cssValue && (key === 'toString' || key === 'valueOf')) &&
+    isTokenData(child, depth + 1, cssValue || key === 'value' || key === '$value')
+  );
+}
+
+/** Read a supported token tree from a share URL, including legacy plain-btoa links. */
 export function readTokensFromUrl(search: string = window.location.search): DesignTokens | null {
   const param = new URLSearchParams(search).get(PARAM);
   if (!param) return null;
 
   try {
-    return JSON.parse(decodeBase64(param)) as DesignTokens;
-  } catch {
+    const binary = atob(param);
+    let text: string;
     try {
-      // Legacy links: plain btoa(JSON)
-      return JSON.parse(atob(param)) as DesignTokens;
+      text = new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(binary, (c) => c.charCodeAt(0)));
     } catch {
-      console.warn('TokiForge: ignoring malformed ?tokens= share parameter');
-      return null;
+      text = binary;
     }
+    const tokens: unknown = JSON.parse(text);
+    if (!tokens || typeof tokens !== 'object' || Array.isArray(tokens) || !isTokenData(tokens)) return null;
+
+    return tokens as DesignTokens;
+  } catch {
+    console.warn('TokiForge: ignoring malformed ?tokens= share parameter');
+    return null;
   }
 }

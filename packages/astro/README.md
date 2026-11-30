@@ -1,11 +1,11 @@
 # @tokiforge/astro
 
-Astro integration for TokiForge theming (v2.5.0).
+Astro integration for TokiForge theming (v2.5.1).
 
 ## Installation
 
 ```bash
-npm install @tokiforge/astro@^2.5.0 @tokiforge/core@^2.5.0 astro
+npm install @tokiforge/astro@^2.5.1 @tokiforge/core@^2.5.1 astro
 ```
 
 ## Usage

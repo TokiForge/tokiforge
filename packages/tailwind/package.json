@@ -1,6 +1,6 @@
 {
   "name": "@tokiforge/tailwind",
-  "version": "2.5.0",
+  "version": "2.5.1",
   "description": "Tailwind CSS integration for TokiForge design tokens",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -48,15 +48,15 @@
     "access": "public"
   },
   "devDependencies": {
-    "@types/node": "^20.10.0",
-    "@vitest/ui": "^4.1.5",
-    "tailwindcss": "^4.2.4",
-    "tsup": "^8.0.0",
+    "@types/node": "^20.19.43",
+    "@vitest/ui": "^4.1.12",
+    "tailwindcss": "^4.3.5",
+    "tsup": "^8.5.1",
     "typescript": "^6.0.3",
-    "vitest": "^4.1.5"
+    "vitest": "^4.1.12"
   },
   "dependencies": {
-    "@tokiforge/core": "workspace:^2.5.0"
+    "@tokiforge/core": "workspace:^2.5.1"
   },
   "peerDependencies": {
     "tailwindcss": "^3.0.0 || ^4.0.0"
