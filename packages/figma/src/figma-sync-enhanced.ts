@@ -304,13 +304,16 @@ export class FigmaSync {
 
     const mergeRecursive = (localObj: any, remoteObj: any, path: string[] = []): void => {
       for (const [key, remoteValue] of Object.entries(remoteObj)) {
+        if (key === '__proto__' || key === 'constructor' || key === 'prototype') {
+          continue;
+        }
         const currentPath = [...path, key];
         const pathStr = currentPath.join('.');
 
         if (remoteValue && typeof remoteValue === 'object' && !Array.isArray(remoteValue)) {
           if ('value' in remoteValue) {
             // It's a TokenValue
-            const localValue = localObj[key];
+            const localValue = Object.prototype.hasOwnProperty.call(localObj, key) ? localObj[key] : undefined;
             if (localValue && typeof localValue === 'object' && 'value' in localValue) {
               // Conflict - both have values
               if (onConflict) {
@@ -328,7 +331,7 @@ export class FigmaSync {
             }
           } else {
             // Nested tokens
-            if (!localObj[key] || typeof localObj[key] !== 'object') {
+            if (!Object.prototype.hasOwnProperty.call(localObj, key) || !localObj[key] || typeof localObj[key] !== 'object') {
               localObj[key] = {};
             }
             mergeRecursive(localObj[key], remoteValue, currentPath);

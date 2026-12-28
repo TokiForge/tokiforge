@@ -69,11 +69,20 @@ function escapeHtml(text: string): string {
     .replace(/"/g, '&quot;');
 }
 
+function isSafeColorValue(value: string): boolean {
+  const trimmed = value.trim();
+  return (
+    /^#([0-9a-f]{3,8})$/i.test(trimmed) ||
+    /^(rgb|rgba|hsl|hsla|oklch|oklab|lab|lch|color)\([0-9a-zA-Z.,%\s/-]+\)$/i.test(trimmed) ||
+    /^[a-zA-Z]{3,20}$/.test(trimmed)
+  );
+}
+
 function renderRows(docs: FlatTokenDoc[]): string {
   return docs
     .map((doc) => {
-      const preview = isColorValue(doc)
-        ? `<span class="swatch" style="background:${escapeHtml(doc.value)}"></span>`
+      const preview = isColorValue(doc) && isSafeColorValue(doc.value)
+        ? `<span class="swatch" style="background:${escapeHtml(doc.value.trim())}"></span>`
         : '';
       const description = doc.description
         ? `<div class="desc">${escapeHtml(doc.description)}</div>`

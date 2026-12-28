@@ -135,7 +135,8 @@ export class SSRUtils {
 
       if (includeThemeSelectors) {
         // Generate theme-specific CSS with data-theme selector
-        const themeSelector = `[data-theme="${themeName}"]`;
+        const safeThemeName = themeName.replace(/[\\"\r\n{}<>]/g, '');
+        const themeSelector = `[data-theme="${safeThemeName}"]`;
         const css = TokenExporter.exportCSS(themeData.tokens, {
           selector: themeSelector,
           prefix,
@@ -185,7 +186,13 @@ export class SSRUtils {
    * ```
    */
   static generateDataTheme(theme: string): string {
-    return `data-theme="${theme}"`;
+    const safeTheme = theme
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+    return `data-theme="${safeTheme}"`;
   }
 
   /**
@@ -244,6 +251,26 @@ export class SSRUtils {
       httpOnly = false,
     } = options;
 
+    const hasUnsafeCookieChar = (value: string): boolean => {
+      for (let i = 0; i < value.length; i++) {
+        const code = value.charCodeAt(i);
+        if (code <= 0x1f || code === 0x7f || value[i] === ';') {
+          return true;
+        }
+      }
+      return false;
+    };
+
+    if (!/^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/.test(cookieName)) {
+      throw new Error(`Invalid cookie name: ${cookieName}`);
+    }
+    if (hasUnsafeCookieChar(theme)) {
+      throw new Error(`Invalid theme value for cookie: ${theme}`);
+    }
+    if (hasUnsafeCookieChar(path)) {
+      throw new Error(`Invalid cookie path: ${path}`);
+    }
+
     const parts = [
       `${cookieName}=${theme}`,
       `Path=${path}`,
@@ -278,26 +305,43 @@ export class SSRUtils {
     bodyClassPrefix: string = 'theme',
     fallbackTheme: string = 'light'
   ): string {
+    const escapeJsString = (value: string): string =>
+      "'" +
+      value
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'")
+        .replace(/\r/g, '\\r')
+        .replace(/\n/g, '\\n')
+        .replace(/</g, '\\u003c')
+        .replace(/>/g, '\\u003e')
+        .replace(/\u2028/g, '\\u2028')
+        .replace(/\u2029/g, '\\u2029') +
+      "'";
+
+    const cookiePrefixLiteral = escapeJsString(`${cookieName}=`);
+    const fallbackThemeLiteral = escapeJsString(fallbackTheme);
+    const bodyClassPrefixLiteral = escapeJsString(`${bodyClassPrefix}-`);
+
     return `
 (function() {
   try {
     var theme = document.cookie
       .split(';')
       .map(function(c) { return c.trim(); })
-      .find(function(c) { return c.startsWith('${cookieName}='); });
+      .find(function(c) { return c.startsWith(${cookiePrefixLiteral}); });
     
     if (theme) {
       theme = theme.substring(${cookieName.length + 1});
     } else {
-      theme = '${fallbackTheme}';
+      theme = ${fallbackThemeLiteral};
     }
     
     document.documentElement.setAttribute('data-theme', theme);
     function applyBodyClass() {
       document.body.className = document.body.className
         .split(' ')
-        .filter(function(c) { return !c.startsWith('${bodyClassPrefix}-'); })
-        .concat(['${bodyClassPrefix}-' + theme])
+        .filter(function(c) { return !c.startsWith(${bodyClassPrefixLiteral}); })
+        .concat([${bodyClassPrefixLiteral} + theme])
         .join(' ');
     }
     if (document.body) applyBodyClass();

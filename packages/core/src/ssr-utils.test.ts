@@ -267,6 +267,25 @@ describe('SSRUtils', () => {
         new Function(script);
       }).not.toThrow();
     });
+
+    it('should safely escape untrusted characters in hydration script inputs', () => {
+      const script = SSRUtils.generateHydrationScript("a');alert(1);//", 'prefix', "</script><img src=x>");
+      expect(script).not.toContain('</script>');
+      expect(() => {
+        new Function(script);
+      }).not.toThrow();
+    });
+
+    it('should escape HTML special characters in generateDataTheme', () => {
+      const attr = SSRUtils.generateDataTheme('dark" onmouseover="alert(1)');
+      expect(attr).toBe('data-theme="dark&quot; onmouseover=&quot;alert(1)"');
+    });
+
+    it('should reject cookie header injection in generateThemeCookie', () => {
+      expect(() => SSRUtils.generateThemeCookie('dark; HttpOnly')).toThrow();
+      expect(() => SSRUtils.generateThemeCookie('dark\r\nSet-Cookie: evil=1')).toThrow();
+      expect(() => SSRUtils.generateThemeCookie('dark', 'bad;name')).toThrow();
+    });
   });
 
   describe('generateSSRHead', () => {

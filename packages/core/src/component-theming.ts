@@ -20,10 +20,13 @@ export class ComponentTheming {
     const scoped: DesignTokens = { ...globalTokens };
     
     const scopePath = theme.scope.split('.');
+    if (scopePath.some((p) => p === '__proto__' || p === 'constructor' || p === 'prototype')) {
+      return scoped;
+    }
     let current = scoped as TokenNode;
     for (let i = 0; i < scopePath.length - 1; i++) {
       const part = scopePath[i];
-      if (!current[part] || typeof current[part] !== 'object') {
+      if (!Object.prototype.hasOwnProperty.call(current, part) || !current[part] || typeof current[part] !== 'object') {
         current[part] = {};
       }
       current = current[part] as TokenNode;

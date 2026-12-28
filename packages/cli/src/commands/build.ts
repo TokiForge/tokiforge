@@ -106,10 +106,20 @@ function renderOutputs(projectPath: string) {
   return outputs;
 }
 
+function resolveSafeOutputPath(projectPath: string, file: string): string {
+  const root = path.resolve(projectPath);
+  const destination = path.resolve(root, file);
+  const rel = path.relative(root, destination);
+  if (rel.startsWith('..') || path.isAbsolute(rel)) {
+    throw new Error(`Unsafe output path escapes project directory: ${file}`);
+  }
+  return destination;
+}
+
 export function checkBuild(projectPath: string, checkPath?: (file: string) => void) {
   const files: { file: string; status: 'missing' | 'stale' }[] = [];
   for (const [file, content] of renderOutputs(projectPath)) {
-    const destination = path.resolve(projectPath, file);
+    const destination = resolveSafeOutputPath(projectPath, file);
     checkPath?.(destination);
     if (!fs.existsSync(destination)) files.push({ file, status: 'missing' });
     else if (!fs.statSync(destination).isFile() || !fs.readFileSync(destination).equals(Buffer.from(content))) {
@@ -128,7 +138,7 @@ export async function buildCommand(projectPath = process.cwd(), { check = false 
     return;
   }
   for (const [file, content] of renderOutputs(projectPath)) {
-    const destination = path.resolve(projectPath, file);
+    const destination = resolveSafeOutputPath(projectPath, file);
     fs.mkdirSync(path.dirname(destination), { recursive: true });
     fs.writeFileSync(destination, content);
     console.log('Generated ' + file);
