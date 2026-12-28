@@ -118,5 +118,14 @@ export function getThemeFromCookies(
 }
 
 export function setThemeCookie(theme: string, cookieName: string = 'tokiforge-theme'): string {
+  if (!/^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/.test(cookieName)) {
+    throw new Error(`Invalid cookie name: ${cookieName}`);
+  }
+  for (let i = 0; i < theme.length; i++) {
+    const code = theme.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f || theme[i] === ';') {
+      throw new Error(`Invalid theme value for cookie: ${theme}`);
+    }
+  }
   return `${cookieName}=${theme}; Path=/; Max-Age=31536000; SameSite=Lax`;
 }

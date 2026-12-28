@@ -82,8 +82,16 @@ export class ContentfulAdapter extends BaseCMSAdapter {
   }
 
   async fetchTokens(): Promise<DesignTokens> {
+    const spaceId = encodeURIComponent(this.config.spaceId);
+    const environment = encodeURIComponent(this.config.environment || 'master');
+    const contentTypeId = encodeURIComponent(this.config.contentTypeId || 'designTokens');
     const response = await fetch(
-      `https://cdn.contentful.com/spaces/${this.config.spaceId}/environments/${this.config.environment}/entries?content_type=${this.config.contentTypeId}&access_token=${this.config.accessToken}`
+      `https://cdn.contentful.com/spaces/${spaceId}/environments/${environment}/entries?content_type=${contentTypeId}`,
+      {
+        headers: {
+          Authorization: `Bearer ${this.config.accessToken}`,
+        },
+      }
     );
 
     if (!response.ok) {
@@ -112,13 +120,16 @@ export class ContentfulAdapter extends BaseCMSAdapter {
       throw new Error('Contentful push requires cmaToken in config for Contentful Management API access.');
     }
 
-    const baseUrl = `https://api.contentful.com/spaces/${this.config.spaceId}/environments/${this.config.environment}`;
+    const spaceId = encodeURIComponent(this.config.spaceId);
+    const environment = encodeURIComponent(this.config.environment || 'master');
+    const contentTypeId = encodeURIComponent(this.config.contentTypeId || 'designTokens');
+    const baseUrl = `https://api.contentful.com/spaces/${spaceId}/environments/${environment}`;
     const headers: HeadersInit = {
       'Content-Type': 'application/vnd.contentful.management.v1+json',
       'Authorization': `Bearer ${cmaToken}`,
     };
 
-    const queryUrl = `${baseUrl}/entries?content_type=${this.config.contentTypeId}&access_token=${this.config.accessToken}`;
+    const queryUrl = `${baseUrl}/entries?content_type=${contentTypeId}`;
     const queryResponse = await fetch(queryUrl, { headers });
 
     if (!queryResponse.ok) {
@@ -269,9 +280,26 @@ export class SanityAdapter extends BaseCMSAdapter {
     };
   }
 
+  private getValidatedSanityParams(): { projectId: string; apiVersion: string; dataset: string } {
+    const projectId = this.config.projectId;
+    const apiVersion = this.config.apiVersion || '2024-01-01';
+    const dataset = this.config.dataset;
+    if (!/^[a-z0-9-]+$/i.test(projectId)) {
+      throw new Error(`Invalid Sanity projectId: ${projectId}`);
+    }
+    if (!/^[0-9-]+$/.test(apiVersion)) {
+      throw new Error(`Invalid Sanity apiVersion: ${apiVersion}`);
+    }
+    if (!/^[a-z0-9_-]+$/i.test(dataset)) {
+      throw new Error(`Invalid Sanity dataset: ${dataset}`);
+    }
+    return { projectId, apiVersion, dataset };
+  }
+
   async fetchTokens(): Promise<DesignTokens> {
+    const { projectId, apiVersion, dataset } = this.getValidatedSanityParams();
     const query = `*[_type == "designToken"]`;
-    const url = `https://${this.config.projectId}.api.sanity.io/v${this.config.apiVersion}/data/query/${this.config.dataset}?query=${encodeURIComponent(query)}`;
+    const url = `https://${projectId}.api.sanity.io/v${apiVersion}/data/query/${encodeURIComponent(dataset)}?query=${encodeURIComponent(query)}`;
 
     const headers: HeadersInit = {};
     if (this.config.token) {
@@ -303,7 +331,8 @@ export class SanityAdapter extends BaseCMSAdapter {
   }
 
   async pushTokens(tokens: DesignTokens): Promise<void> {
-    const url = `https://${this.config.projectId}.api.sanity.io/v${this.config.apiVersion}/data/mutate/${this.config.dataset}`;
+    const { projectId, apiVersion, dataset } = this.getValidatedSanityParams();
+    const url = `https://${projectId}.api.sanity.io/v${apiVersion}/data/mutate/${encodeURIComponent(dataset)}`;
 
     const headers: HeadersInit = {
       'Content-Type': 'application/json',
@@ -314,7 +343,7 @@ export class SanityAdapter extends BaseCMSAdapter {
     }
 
     const query = `*[_type == "designToken"]{_id}`;
-    const queryUrl = `https://${this.config.projectId}.api.sanity.io/v${this.config.apiVersion}/data/query/${this.config.dataset}?query=${encodeURIComponent(query)}`;
+    const queryUrl = `https://${projectId}.api.sanity.io/v${apiVersion}/data/query/${encodeURIComponent(dataset)}?query=${encodeURIComponent(query)}`;
     const queryResponse = await fetch(queryUrl, { headers });
 
     if (!queryResponse.ok) {

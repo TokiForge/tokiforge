@@ -5,7 +5,12 @@ type TokenNode = Record<string, unknown>;
 
 /** Keep generated CSS safe to inline inside a `<style>` tag. */
 export function escapeCSSValue(value: string): string {
-  return value.replace(/[\n\r]/g, ' ').replace(/</g, '\\3c ');
+  return value
+    .replace(/[\n\r]/g, ' ')
+    .replace(/</g, '\\3c ')
+    .replace(/;/g, '\\3b ')
+    .replace(/\{/g, '\\7b ')
+    .replace(/\}/g, '\\7d ');
 }
 
 function cssIdent(name: string): string {

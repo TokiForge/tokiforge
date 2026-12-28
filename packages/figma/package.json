@@ -57,6 +57,6 @@
   },
   "dependencies": {
     "@tokiforge/core": "workspace:^2.5.1",
-    "axios": "^1.21.1"
+    "axios": "^1.23.0"
   }
 }

@@ -306,15 +306,23 @@ function generateHtmlChangelog(entries: ChangelogEntry[]): string {
   <h1>📋 Token Changelog</h1>
 `;
 
+  const escapeHtml = (text: string): string =>
+    text
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+
   entries.forEach(entry => {
-    html += `<h2>${entry.version} - ${entry.date}</h2>`;
+    html += `<h2>${escapeHtml(entry.version)} - ${escapeHtml(entry.date)}</h2>`;
 
     if (entry.changes.breaking.length > 0) {
       html += `<h3>🚨 Breaking Changes</h3>
       <div class="breaking">
         <ul>`;
       entry.changes.breaking.forEach(change => {
-        html += `<li>${change}</li>`;
+        html += `<li>${escapeHtml(change)}</li>`;
       });
       html += `</ul></div>`;
     }
@@ -324,7 +332,7 @@ function generateHtmlChangelog(entries: ChangelogEntry[]): string {
       <div class="added">
         <ul>`;
       entry.changes.added.forEach(token => {
-        html += `<li><code>${token}</code></li>`;
+        html += `<li><code>${escapeHtml(token)}</code></li>`;
       });
       html += `</ul></div>`;
     }
@@ -334,7 +342,7 @@ function generateHtmlChangelog(entries: ChangelogEntry[]): string {
       <div class="removed">
         <ul>`;
       entry.changes.removed.forEach(token => {
-        html += `<li><code>${token}</code></li>`;
+        html += `<li><code>${escapeHtml(token)}</code></li>`;
       });
       html += `</ul></div>`;
     }
@@ -344,7 +352,7 @@ function generateHtmlChangelog(entries: ChangelogEntry[]): string {
       <div class="changed">
         <ul>`;
       entry.changes.changed.forEach(token => {
-        html += `<li><code>${token}</code></li>`;
+        html += `<li><code>${escapeHtml(token)}</code></li>`;
       });
       html += `</ul></div>`;
     }

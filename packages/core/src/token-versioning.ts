@@ -96,13 +96,17 @@ export class TokenVersioning {
         return current;
       };
 
+      const isSafePath = (parts: string[]): boolean =>
+        !parts.some((p) => p === '__proto__' || p === 'constructor' || p === 'prototype');
+
       // Set value at new path
       const setValue = (obj: TokenNode, path: string, value: unknown): void => {
         const parts = path.split('.');
+        if (!isSafePath(parts)) return;
         let current = obj;
         for (let i = 0; i < parts.length - 1; i++) {
           const part = parts[i];
-          if (!current[part] || typeof current[part] !== 'object') {
+          if (!Object.prototype.hasOwnProperty.call(current, part) || !current[part] || typeof current[part] !== 'object') {
             current[part] = {};
           }
           current = current[part] as TokenNode;
@@ -113,10 +117,11 @@ export class TokenVersioning {
       // Delete value at old path
       const deleteValue = (obj: TokenNode, path: string): void => {
         const parts = path.split('.');
+        if (!isSafePath(parts)) return;
         let current: unknown = obj;
         for (let i = 0; i < parts.length - 1; i++) {
           const part = parts[i];
-          if (current && typeof current === 'object' && part in (current as TokenNode)) {
+          if (current && typeof current === 'object' && Object.prototype.hasOwnProperty.call(current, part)) {
             current = (current as TokenNode)[part];
           } else {
             return;

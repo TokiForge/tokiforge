@@ -150,9 +150,17 @@ export class AnalyticsReporter {
       coverageColor = '#F59E0B';
     }
 
+    const escapeHtml = (text: string): string =>
+      text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+
     let unusedSection = '';
     if (report.unused.length > 0) {
-      const unusedItems = report.unused.map(token => `<div class="token-item">${token}</div>`).join('\n        ');
+      const unusedItems = report.unused.map(token => `<div class="token-item">${escapeHtml(token)}</div>`).join('\n        ');
       unusedSection = `
     <div class="section">
       <h2>⚠️ Unused Tokens (${report.unused.length})</h2>
@@ -166,7 +174,7 @@ export class AnalyticsReporter {
     let usedSection = '';
     if (report.used.length > 0) {
       const extraCountMsg = report.used.length > 50 ? `<div class="token-item" style="opacity: 0.6;">... and ${report.used.length - 50} more</div>` : '';
-      const usedItems = report.used.slice(0, 50).map(token => `<div class="token-item">${token}</div>`).join('\n        ');
+      const usedItems = report.used.slice(0, 50).map(token => `<div class="token-item">${escapeHtml(token)}</div>`).join('\n        ');
       usedSection = `
     <div class="section">
       <h2>✅ Used Tokens (${report.used.length})</h2>

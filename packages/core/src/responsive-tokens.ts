@@ -21,6 +21,9 @@ function mediaQueryFor(bp: Breakpoint): string | null {
   if (typeof bp.max === 'number') features.push(`(max-width: ${bp.max}px)`);
   if (bp.prefers) {
     const prefers = bp.prefers.trim();
+    if (!/^\(?[a-zA-Z0-9\s:./_-]+\)?$/.test(prefers)) {
+      return null;
+    }
     features.push(prefers.startsWith('(') ? prefers : `(${prefers})`);
   }
 

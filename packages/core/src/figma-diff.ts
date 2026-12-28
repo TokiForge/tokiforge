@@ -232,11 +232,16 @@ function structuredCloneSafe<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T;
 }
 
+const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
 function getTokenNode(tokens: DesignTokens, path: string): unknown {
   const parts = path.split('.');
+  if (parts.some((p) => UNSAFE_KEYS.has(p))) {
+    return undefined;
+  }
   let current: unknown = tokens;
   for (const part of parts) {
-    if (current && typeof current === 'object' && part in (current as TokenNode)) {
+    if (current && typeof current === 'object' && Object.prototype.hasOwnProperty.call(current, part)) {
       current = (current as TokenNode)[part];
     } else {
       return undefined;
@@ -247,10 +252,13 @@ function getTokenNode(tokens: DesignTokens, path: string): unknown {
 
 function setTokenNode(tokens: DesignTokens, path: string, value: unknown): void {
   const parts = path.split('.');
+  if (parts.some((p) => UNSAFE_KEYS.has(p))) {
+    return;
+  }
   let current: TokenNode = tokens as TokenNode;
   for (let i = 0; i < parts.length - 1; i++) {
     const part = parts[i];
-    if (!(part in current) || typeof current[part] !== 'object' || current[part] === null) {
+    if (!Object.prototype.hasOwnProperty.call(current, part) || typeof current[part] !== 'object' || current[part] === null) {
       current[part] = {};
     }
     current = current[part] as TokenNode;

@@ -79,11 +79,14 @@ export class TokenRegistry {
 
   private setNestedValue(obj: DesignTokens, path: string, value: TokenValue): void {
     const parts = path.split('.');
+    if (parts.some((p) => p === '__proto__' || p === 'constructor' || p === 'prototype')) {
+      return;
+    }
     let current = obj as TokenNode;
 
     for (let i = 0; i < parts.length - 1; i++) {
       const part = parts[i];
-      if (!current[part] || typeof current[part] !== 'object') {
+      if (!Object.prototype.hasOwnProperty.call(current, part) || !current[part] || typeof current[part] !== 'object') {
         current[part] = {};
       }
       current = current[part] as TokenNode;

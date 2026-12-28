@@ -247,8 +247,15 @@ export function formatColorDiff(path: string, oldValue: string, newValue: string
 /**
  * Get nested value from object using dot notation
  */
+const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
 export function getNestedValue(obj: Record<string, any>, path: string): any {
-  return path.split('.').reduce((current, prop) => current?.[prop], obj);
+  const parts = path.split('.');
+  if (parts.some((p) => UNSAFE_KEYS.has(p))) return undefined;
+  return parts.reduce(
+    (current, prop) => (current && Object.prototype.hasOwnProperty.call(current, prop) ? current[prop] : undefined),
+    obj
+  );
 }
 
 /**
@@ -256,9 +263,12 @@ export function getNestedValue(obj: Record<string, any>, path: string): any {
  */
 export function setNestedValue(obj: Record<string, any>, path: string, value: any): void {
   const parts = path.split('.');
+  if (parts.some((p) => UNSAFE_KEYS.has(p))) return;
   const last = parts.pop()!;
   const target = parts.reduce((current, prop) => {
-    if (!current[prop]) current[prop] = {};
+    if (!Object.prototype.hasOwnProperty.call(current, prop) || !current[prop] || typeof current[prop] !== 'object') {
+      current[prop] = {};
+    }
     return current[prop];
   }, obj);
   target[last] = value;
